@@ -26,7 +26,7 @@ const C = {
   kgm:'#F5E6C8', kappa:'#7EC8E3', iota:'#C9A6E0', lbg:'#7DBD6A', guar:'#B5D99C',
   xanthan:'#F4A235', cmc:'#A8C4D4', laGellan:'#9FD3FF', haGellan:'#FFC2D1',
   hmPectin:'#FF7E6B', lmPectin:'#FFB085', arabic:'#E8D8B0', gel:'#C9DDF7',
-  agar:'#A7E0D6', alginate:'#8DBF7A', pga:'#D5E08A', citrus:'#FFC46B',
+  agar:'#A7E0D6', alginate:'#8DBF7A', pga:'#D5E08A', citrus:'#FFC46B', mesona:'#6E7F5A',
   ca:'#FFD700', k:'#C7C7D6', blue:'#0071e3', ink:'#1d1d1f', sub:'#6e6e73', line:'#e5e5ea',
 };
 
@@ -119,15 +119,20 @@ function helixStrands(x0, x1, y0, amp, per, nPer, phase=0, strands=2) {
   }
   return out;
 }
-function Helix({x0, x1, y, amp=14, per=70, nPer=7, seqs, r=6, phase=0, strands=2, deco, faceStrand=0, spin=0.9}) {
+function Helix({x0, x1, y, amp=14, per=70, nPer=7, seqs, r=6, phase=0, strands=2, deco, decoAll=false, faceStrand=0, spin=0.9, q=1, sep=12}) {
   const t = useTime();
   const st = helixStrands(x0, x1, y, amp, per, nPer, phase + t*spin, strands);
+  // q=1 螺旋；q=0 鬆開成兩條各自擺動的鏈
+  if (q < 1) st.forEach((pts, s) => pts.forEach(p => {
+    const cy = y + (s - (strands - 1)/2)*2*sep + 4*Math.sin(p.i*0.55 + s*2 + t*1.6);
+    p.y = cy + (p.y - cy)*q; p.z *= q;
+  }));
   const beads = st.flat().sort((a, b) => a.z - b.z);
   return (
     <g>
       {st.map((pts, s) => (
         <polyline key={s} points={pts.map(p => `${p.x},${p.y}`).join(' ')} fill="none"
-          stroke="#c7c7cc" strokeWidth="2.2" strokeLinecap="round" opacity=".8"/>
+          stroke={s ? '#b9c3d6' : '#8794ad'} strokeWidth="2.8" strokeLinecap="round" opacity=".9"/>
       ))}
       {beads.map((p, j) => {
         const seq = seqs[p.s % seqs.length];
@@ -136,7 +141,7 @@ function Helix({x0, x1, y, amp=14, per=70, nPer=7, seqs, r=6, phase=0, strands=2
           <g key={j}>
             <Bead x={p.x} y={p.y} r={front ? r : r*0.78} op={front ? 1 : 0.55}
               c={S[seq[p.i % seq.length]].c} face={p.s === faceStrand && p.i === 0}/>
-            {deco && front && deco(p, seq[p.i % seq.length])}
+            {deco && (front || decoAll) && deco(p, seq[p.i % seq.length])}
           </g>
         );
       })}
@@ -179,10 +184,10 @@ function ArtKGM() {
 function ArtKappa() {
   return (
     <SVGBox>
-      <Helix x0={22} x1={292} y={58} amp={16} per={90} nPer={8} seqs={[['GalS','AnG'],['AnG','GalS']]}
-        deco={(p, s) => s === 'GalS' && p.i % 4 === 0 ? <Tag x={p.x} y={p.y - 14} t="SO₃⁻" c="#E1F4FB" fs={6.5}/> : null}/>
-      <Ion x={300} y={30} t="K⁺" c={C.k}/>
-      <Ion x={300} y={88} t="K⁺" c={C.k}/>
+      <Helix x0={22} x1={280} y={52} amp={16} per={90} nPer={8} seqs={[['GalS','AnG'],['AnG','GalS']]}
+        deco={(p, s) => s === 'GalS' && p.i % 4 < 2 ? <Tag x={p.x} y={p.y + (p.y > 52 ? 14 : -14)} t="SO₃⁻" c="#E1F4FB" fs={6.5}/> : null}/>
+      <Ion x={304} y={30} t="K⁺" c={C.k}/>
+      <Ion x={304} y={74} t="K⁺" c={C.k}/>
       <Label x={160} y={104} t="雙股螺旋（冷卻時形成）· 每 2 顆糖 1 個硫酸根" fs={8.5} c="#1a6a8a"/>
       <Label x={160} y={115} t="K⁺ 把螺旋「抓在一起」→ 硬、脆、會出水" fs={8}/>
     </SVGBox>
@@ -191,9 +196,9 @@ function ArtKappa() {
 function ArtIota() {
   return (
     <SVGBox>
-      <Helix x0={22} x1={292} y={58} amp={16} per={90} nPer={8} seqs={[['GalS','AnGS'],['AnGS','GalS']]}
-        deco={(p) => p.i % 3 === 0 ? <Tag x={p.x} y={p.y - 14} t="SO₃⁻" c="#F1E7FA" fs={6.5}/> : null}/>
-      <Ion x={302} y={58} t="Ca²⁺"/>
+      <Helix x0={22} x1={280} y={52} amp={16} per={90} nPer={8} seqs={[['GalS','AnGS'],['AnGS','GalS']]}
+        deco={(p) => p.i % 2 === 0 ? <Tag x={p.x} y={p.y + (p.y > 52 ? 14 : -14)} t="SO₃⁻" c="#F1E7FA" fs={6.5}/> : null}/>
+      <Ion x={304} y={52} t="Ca²⁺"/>
       <Label x={160} y={104} t="雙股螺旋 · 每 2 顆糖 2 個硫酸根（比 κ 多一倍負電）" fs={8.5} c="#6b3fa0"/>
       <Label x={160} y={115} t="負電多 → 螺旋不會擠太緊 → 軟、有彈性、不太出水" fs={8}/>
     </SVGBox>
@@ -207,7 +212,7 @@ function ArtLBG() {
   const { pts, seq, galAt } = galactomannan([6, 8, 9, 11, 12]);
   return (
     <SVGBox>
-      <Zone x={8} y={46} w={78} h={32} c="#34a853" t="平滑區（光禿禿，可黏合）" tc="#2a7a3a"/>
+      <Zone x={8} y={46} w={78} h={32} c="#34a853" t="平滑區（可黏合）" tc="#2a7a3a"/>
       <Zone x={175} y={46} w={136} h={32} c="#34a853" t="平滑區" tc="#2a7a3a"/>
       <Chain pts={pts} seq={seq} faceAt={0}/>
       {galAt.map(i => (
@@ -270,16 +275,17 @@ function ArtCMC() {
     </SVGBox>
   );
 }
-function GellanHelix({x0, x1, y, acyl, faceStrand=0}) {
+function GellanHelix({x0, x1, y, acyl, faceStrand=0, spin=0.9, q=1, sep=12}) {
   return (
-    <Helix x0={x0} x1={x1} y={y} amp={13} per={80} nPer={8} faceStrand={faceStrand}
+    <Helix x0={x0} x1={x1} y={y} amp={13} per={80} nPer={8} faceStrand={faceStrand} spin={spin} q={q} sep={sep} decoAll={acyl}
       seqs={[['Glc','GlcA','Glc','Rha'],['Rha','Glc','GlcA','Glc']]}
       deco={(p, s) => {
-        if (acyl && s === 'Glc' && p.i % 4 === 0) return (
-          <g><circle cx={p.x} cy={p.y + (p.y > y ? 14 : -14)} r="6" fill="#FFD1DC" stroke="#fff" strokeWidth="1"/>
-          <circle cx={p.x + 6} cy={p.y + (p.y > y ? 18 : -18)} r="4.5" fill="#FFE3EA" stroke="#fff" strokeWidth="1"/></g>
-        );
-        if (!acyl && s === 'GlcA') return <text x={p.x} y={p.y + (p.y > y ? 15 : -10)} fontSize="9" textAnchor="middle" fill="#1a5a90" fontWeight="800">−</text>;
+        // 醯基只在 3-連結的 Glc 上：每單元 1 個甘油酸（大球），每 2 單元 1 個乙醯基（小球）
+        if (acyl && p.i % 4 === p.s) { const d = p.y > y ? 1 : -1; return (
+          <g><circle cx={p.x} cy={p.y + d*13} r="6" fill="#FFB9CB" stroke="#fff" strokeWidth="1"/>
+          {p.i % 8 === p.s && <circle cx={p.x + 8} cy={p.y + d*15} r="4" fill="#E88AA8" stroke="#fff" strokeWidth="1"/>}</g>
+        ); }
+        if (!acyl && s === 'GlcA') return <text x={p.x} y={p.y + (p.y > y ? 15 : -8)} fontSize="9" textAnchor="middle" fill="#1a5a90" fontWeight="800">−</text>;
         return null;
       }}/>
   );
@@ -288,7 +294,7 @@ function ArtHAGellan() {
   return (
     <SVGBox>
       <GellanHelix x0={20} x1={300} y={56} acyl={true}/>
-      <Label x={160} y={100} t="粉紅小毛球 = 醯基（每單元 1 個甘油酸 + 每 2 單元 1 個乙醯基）" fs={8} c="#b04060"/>
+      <Label x={160} y={100} t="淺粉大球 = 甘油酸（每單元 1 個）；深粉小球 = 乙醯基（每 2 單元 1 個）" fs={8} c="#b04060"/>
       <Label x={160} y={113} t="毛球擋住螺旋互相靠近 → 軟 Q、有彈性、霧霧的" fs={8}/>
     </SVGBox>
   );
@@ -299,7 +305,7 @@ function ArtLAGellan() {
       <GellanHelix x0={20} x1={300} y={40} acyl={false}/>
       <GellanHelix x0={20} x1={300} y={78} acyl={false} faceStrand={-1}/>
       {[70, 160, 250].map(x => <Ion key={x} x={x} y={59} t="Ca²⁺" r={8}/>)}
-      <Label x={160} y={110} t="醯基拿掉 → 螺旋光滑 → Ca²⁺ 把螺旋緊緊扣在一起 → 硬、脆、透明" fs={8} c="#1a5a90"/>
+      <Label x={160} y={117} t="醯基拿掉 → 螺旋光滑 → Ca²⁺ 把螺旋緊緊扣在一起 → 硬、脆、透明" fs={8} c="#1a5a90"/>
     </SVGBox>
   );
 }
@@ -420,20 +426,91 @@ function ArtCitrus() {
     </SVGBox>
   );
 }
-function ArtGelatin() {
+// 明膠鏈：同一條鏈在「亂捲（溫熱）」和「局部三股螺旋（冷卻）」之間連續變形，不會憑空出現或消失
+const smooth = v => { const c = Math.max(0, Math.min(1, v)); return c*c*(3 - 2*c); };
+function gelState(t) { // 1 = 凝膠，0 = 溶液；週期 12 秒，從凝膠開始（暫停動畫時也看得到結構）
+  const c = t % 12;
+  return c < 4 ? 1 : c < 6 ? 1 - smooth((c - 4)/2) : c < 9 ? 0 : c < 11 ? smooth((c - 9)/2) : 1;
+}
+// 不可逆或「加料」型：只往前播，播完淡出重來，不演倒退（避免誤會成可以還原）
+function playState(t) {
+  const c = (t + 7) % 11;
+  return { q: smooth((c - 2)/3), op: c < 0.5 ? c/0.5 : c > 10.5 ? (11 - c)/0.5 : 1 };
+}
+const mix = (a, b, q) => a + (b - a)*q;
+function StateLabel({q, on, off, cOn='#1e6f43', cOff='#c0502a'}) {
+  return <Label x={220} y={17} t={q > 0.5 ? on : off} fs={10.5} c={q > 0.5 ? cOn : cOff} w={800}/>;
+}
+function gelChain({way, sol, seed}, junctions, q, t, amp, pitch, n=110) {
+  const x0 = way[0][0], x1 = way[way.length - 1][0];
+  return Array.from({length:n + 1}, (_, i) => {
+    const gx = x0 + (x1 - x0)*i/n;
+    let k = 0; while (k < way.length - 2 && gx > way[k + 1][0]) k++;
+    const [ax, ay] = way[k], [bx, by] = way[k + 1];
+    let gy = ay + (by - ay)*smooth((gx - ax)/(bx - ax)), z = 0, inside = 0;
+    junctions.forEach(j => {
+      const s = j.chains.indexOf(seed);
+      if (s < 0) return;
+      const w = smooth((gx - j.x0 + 16)/16)*smooth((j.x1 + 16 - gx)/16);
+      if (w <= 0) return;
+      const th = (gx - j.x0)/pitch*2*Math.PI + s*2*Math.PI/3;
+      gy += w*amp*Math.sin(th); z = w*Math.cos(th); inside = w;
+    });
+    gy += (1 - inside)*2.5*Math.sin(gx/13 + seed*1.7 + t*0.8);
+    const u = i/n;
+    const sx = gx + 15*Math.sin(u*19 + seed*2.1 + t*0.7) + 4*Math.sin(t*0.9 + seed);
+    const sy = sol + 13*Math.sin(u*15 + seed*1.3 + t*0.9) + 6*Math.sin(u*31 + seed + t*1.3);
+    return { x: sx + (gx - sx)*q, y: sy + (gy - sy)*q, z: z*q };
+  });
+}
+const GEL_COLORS = ['#6F8FD6', '#F08FA9', '#58B5A6', '#E3A64B', '#9A84D0'];
+function GelNet({chains, junctions, q, t, amp=9, pitch=54, w=5}) {
+  const segs = [];
+  chains.forEach((c, k) => {
+    const pts = gelChain(c, junctions, q, t, amp, pitch);
+    for (let i = 0; i < pts.length - 1; i += 2) {
+      const a = pts.slice(i, i + 4);
+      segs.push({ d: 'M' + a.map(p => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' L'), z: a[Math.min(1, a.length - 1)].z, c: GEL_COLORS[k % 5], k: `${k}-${i}` });
+    }
+  });
+  segs.sort((a, b) => a.z - b.z);
+  return <g fill="none" strokeLinejoin="round">{segs.map(s => (
+    <g key={s.k}>
+      {s.z > 0.15 && <path d={s.d} stroke="#fbfbfd" strokeWidth={w + 2.4}/>}
+      <path d={s.d} stroke={s.c} strokeWidth={w} strokeLinecap="round"/>
+    </g>))}</g>;
+}
+function ArtMesona() {
+  const pts = chainPts(17, 24, 17, 56, 6, 9);
+  const side = {2:['Gal'], 5:['Gal','Ara'], 8:['Rha'], 11:['Gal','Gal'], 14:['Ara']};
   return (
     <SVGBox>
-      <path d="M12 30 C 40 10, 60 60, 90 52" stroke="#9fb8e0" strokeWidth="5" fill="none" strokeLinecap="round"/>
-      <path d="M12 95 C 45 100, 60 70, 90 66" stroke="#7d93c4" strokeWidth="5" fill="none" strokeLinecap="round"/>
-      <path d="M12 62 C 40 75, 60 48, 90 59" stroke="#b7c9ea" strokeWidth="5" fill="none" strokeLinecap="round"/>
-      <Helix x0={90} x1={230} y={59} amp={9} per={46} nPer={6} strands={3} r={5.5}
-        seqs={[['AA'], ['AA'], ['AA']]}/>
-      <path d="M230 52 C 260 40, 280 20, 308 30" stroke="#9fb8e0" strokeWidth="5" fill="none" strokeLinecap="round"/>
-      <path d="M230 66 C 260 80, 280 100, 308 92" stroke="#7d93c4" strokeWidth="5" fill="none" strokeLinecap="round"/>
-      <path d="M230 59 C 260 60, 280 66, 308 60" stroke="#b7c9ea" strokeWidth="5" fill="none" strokeLinecap="round"/>
-      <Zone x={86} y={38} w={148} h={42} c="#3050A0" t=""/>
-      <Label x={160} y={30} t="冷卻 → 局部變回三股螺旋（＝交聯點）" fs={8} c="#3050A0"/>
-      <Label x={160} y={108} t="其他部分是亂捲的蛋白質鏈 · 30–35°C 左右螺旋又散開 → 入口即化" fs={8}/>
+      <Chain pts={pts} seq={['GalA','GalA','Gal','GalA']} faceAt={0}/>
+      {Object.entries(side).map(([i, arr]) => arr.map((k, n) => <g key={i + n}>
+        <line x1={pts[i].x} y1={pts[i].y - n*12} x2={pts[i].x} y2={pts[i].y - 13 - n*12} stroke="#c7c7cc" strokeWidth="1.8"/>
+        <Bead x={pts[i].x} y={pts[i].y - 14 - n*12} r={5} c={S[k].c}/></g>))}
+      {pts.map((p, i) => i % 4 === 1 || i % 4 === 3 ? <text key={i} x={p.x} y={p.y + 18} fontSize="11" textAnchor="middle" fill="#c02020" fontWeight="800">−</text> : null)}
+      <Label x={160} y={15} t="示意：精細結構尚未完全確定" fs={8} c="#b45309"/>
+      <Label x={160} y={99} t="富含半乳糖醛酸（紅）與半乳糖（綠）→ 帶負電" fs={8.5} c="#4c5c39"/>
+      <Label x={160} y={112} t="鏈不長，要跟澱粉搭檔才會變成仙草凍" fs={8.5}/>
+    </SVGBox>
+  );
+}
+function ArtGelatin() {
+  const t = useTime();
+  const j = [{ x0:104, x1:216, chains:[0, 1, 2] }];
+  const chains = [
+    { seed:0, sol:40, way:[[12,30],[96,58],[224,58],[308,28]] },
+    { seed:1, sol:58, way:[[12,60],[96,58],[224,58],[308,62]] },
+    { seed:2, sol:76, way:[[12,90],[96,58],[224,58],[308,88]] },
+  ];
+  return (
+    <SVGBox>
+      <Zone x={92} y={40} w={136} h={37} c="#3050A0" t=""/>
+      <GelNet chains={chains} junctions={j} q={1} t={t}/>
+      <Label x={160} y={24} t="冷卻 → 局部纏成三股螺旋（＝交聯點）" fs={8.5} c="#3050A0"/>
+      <Label x={160} y={102} t="兩端仍是鬆散的鏈，會再去纏別的鏈" fs={8.5}/>
+      <Label x={160} y={114} t="約 30–35°C 螺旋散開 → 入口即化" fs={8}/>
     </SVGBox>
   );
 }
@@ -442,12 +519,13 @@ function ArtGelatin() {
    系統（協同 / 單一）示意圖
    ═══════════════════════════════════════════════════════════ */
 const VB = '0 0 440 210';
-function KappaBundle({y, x0=30, x1=410, k=true}) {
+function KappaBundle({y, x0=30, x1=410, q=1}) {
+  const gap = mix(34, 19, q), h = {x0, x1, amp:10, per:76, nPer:8, r:5, seqs:[['GalS','AnG'],['AnG','GalS']], faceStrand:-1, spin:0, q, sep:9};
   return (
     <g>
-      <Helix x0={x0} x1={x1} y={y - 16} amp={11} per={70} nPer={7} r={5.5} seqs={[['GalS','AnG'],['AnG','GalS']]} faceStrand={-1}/>
-      <Helix x0={x0} x1={x1} y={y + 16} amp={11} per={70} nPer={7} r={5.5} seqs={[['GalS','AnG'],['AnG','GalS']]} phase={1} faceStrand={-1}/>
-      {k && [x0 + 60, (x0 + x1)/2, x1 - 60].map(x => <Ion key={x} x={x} y={y} t="K⁺" c={C.k} r={7.5}/>)}
+      <Helix {...h} y={y - gap}/>
+      <Helix {...h} y={y + gap} phase={1}/>
+      {[x0 + 60, (x0 + x1)/2, x1 - 60].map((x, i) => <Ion key={x} x={x + (1 - q)*(i - 1)*22} y={y} t="K⁺" c={C.k} r={7}/>)}
     </g>
   );
 }
@@ -489,10 +567,11 @@ function Drop({x, y, r=5, c='#5BB8F5'}) {
   return <path d={`M${x} ${y - r*1.6} C ${x + r} ${y - r*0.3}, ${x + r} ${y + r}, ${x} ${y + r} C ${x - r} ${y + r}, ${x - r} ${y - r*0.3}, ${x} ${y - r*1.6} Z`} fill={c} opacity=".9"/>;
 }
 function KHelix({x0, x1, y, ph=0}) {
-  return <Helix x0={x0} x1={x1} y={y} amp={8} per={52} nPer={6} r={4.6} phase={ph} faceStrand={-1} seqs={[['GalS','AnG'],['AnG','GalS']]}/>;
+  return <Helix x0={x0} x1={x1} y={y} amp={7.5} per={62} nPer={7} r={4} phase={ph} faceStrand={-1} spin={0} seqs={[['GalS','AnG'],['AnG','GalS']]}/>;
 }
 function SynCompare({kgm}) {
-  const lbg = chainPts(12, 238, 16.5, 104, 2, 8);
+  const Y = kgm ? {u1:38, u2:56, k:73, l:108, d1:144, d2:162} : {u1:46, u2:66, l:104, d1:142, d2:162};
+  const lbg = chainPts(12, 238, 16.5, Y.l, 1.5, 8);
   const gal = [1, 3, 4, 7, 9, 10];
   return (
     <SVGBox vb={VB}>
@@ -508,8 +587,9 @@ function SynCompare({kgm}) {
       <ellipse cx="110" cy="166" rx="80" ry="6" fill="#5BB8F5" opacity=".5" style={{...anim('puddle', 6), transformOrigin:'110px 166px'}}/>
       <Label x={110} y={182} t="螺旋越抱越緊 → 網子收縮" fs={8.5} c="#1a6a8a"/>
       <Label x={110} y={196} t="水被擠出來（離水）→ 硬、脆" fs={8.5} c="#c62828" w={800}/>
-      <KHelix x0={232} x1={428} y={46}/><KHelix x0={232} x1={428} y={66} ph={1}/>
-      <KHelix x0={232} x1={428} y={142} ph={2}/><KHelix x0={232} x1={428} y={162} ph={3}/>
+      <KHelix x0={232} x1={428} y={Y.u1}/><KHelix x0={232} x1={428} y={Y.u2} ph={1}/>
+      <KHelix x0={232} x1={428} y={Y.d1} ph={2}/><KHelix x0={232} x1={428} y={Y.d2} ph={3}/>
+      {[270, 390].map(x => <g key={x}><Ion x={x} y={(Y.u1 + Y.u2)/2} t="K⁺" c={C.k} r={5.5}/><Ion x={x} y={(Y.d1 + Y.d2)/2} t="K⁺" c={C.k} r={5.5}/></g>)}
       <Chain pts={lbg} seq={['Man']} r={5.5} faceAt={0} wob={0}/>
       {gal.map((i, k) => {
         const up = k % 2 === 0, p = lbg[i];
@@ -522,80 +602,76 @@ function SynCompare({kgm}) {
         );
       })}
       {kgm && <g style={anim('bobble', 3)}>
-        <Chain pts={chainPts(12, 240, 16.5, 84, 1.5, 8)} seq={['Man','Glc','Man','Man','Glc']} r={4.6} faceAt={11} wob={0}/>
+        <Chain pts={chainPts(12, 240, 16.5, Y.k, 1, 8)} seq={['Man','Glc','Man','Man','Glc']} r={4.4} faceAt={11} wob={0}/>
       </g>}
-      <Label x={330} y={182} t="LBG 擋在螺旋之間 → 不會抱太緊 → 軟、有彈性" fs={8} c="#2a7a3a"/>
-      <Label x={330} y={196} t="半乳糖側枝抓住水 → 冷藏也不出水" fs={8.5} c="#0071e3" w={800}/>
+      <Label x={330} y={182} t={kgm ? 'LBG 擋在螺旋之間 → 軟；KGM 長鏈貼著螺旋 → 韌' : 'LBG 擋在螺旋之間 → 不會抱太緊 → 軟、有彈性'} fs={8} c="#2a7a3a"/>
+      <Label x={330} y={196} t="半乳糖側枝留住水 → 冷藏較不出水" fs={8.5} c="#0071e3" w={800}/>
     </SVGBox>
   );
 }
 function DiaKGMKappa() {
-  const kgm = [...chainPts(5, 20, 14, 30, 0, 8).map((p, i) => ({x:p.x, y:30 + i*10})),
-               ...chainPts(14, 90, 14, 82, 1.5, 10),
-               ...chainPts(5, 286, 14, 82, 0, 8).map((p, i) => ({x:p.x, y:82 - (i + 1)*11}))];
+  const t = useTime(), q = gelState(t);
+  const kgm = [...Array.from({length:4}, (_, i) => ({x:34 + i*14, y:50 + i*9})), ...chainPts(16, 92, 15, 84, 1, 10),
+               ...Array.from({length:4}, (_, i) => ({x:331 + i*14, y:77 - i*9}))];
   return (
     <SVGBox vb={VB}>
-      <KappaBundle y={132}/>
-      <g style={anim('glowOn')}><Glow x={84} y={92} w={200} t="↓ KGM 光滑段貼在 κ 螺旋表面（主流模型之一）" tx={184} ty={22}/></g>
-      <g style={anim('dock')}><Mannan pts={kgm} kgm={true}/></g>
-      <Label x={220} y={198} t="κ 螺旋束（K⁺ 聚集）＋ KGM 長鏈 → 網子更韌、不易出水" fs={9} c="#1a6a8a"/>
-    </SVGBox>
-  );
-}
-function DiaKappaLBG() {
-  const lbg = [...chainPts(4, 30, 14, 40, 0, 8).map((p, i) => ({x:p.x, y:40 + i*13})),
-               ...chainPts(10, 86, 14, 92, 1, 10),
-               ...chainPts(8, 226, 14, 70, 3, 8)];
-  return (
-    <SVGBox vb={VB}>
-      <KappaBundle y={138}/>
-      <g style={anim('glowOn')}><Glow x={82} y={100} w={140} t="平滑區貼上 κ 螺旋 ↓" tx={160} ty={72}/></g>
-      <g style={anim('dock')}><Mannan pts={lbg} galAt={[15, 16, 18, 19, 21]}/></g>
-      <Label x={322} y={44} t="毛茸區留在水裡（保水）" fs={8.5} c="#2a7a3a"/>
-      <Label x={220} y={202} t="LBG 平滑區黏上 κ 螺旋 → 從硬脆變成有彈性、離水減少" fs={9} c="#2a7a3a"/>
-    </SVGBox>
-  );
-}
-function DiaJelly() {
-  const kgm = chainPts(22, 24, 18, 66, 2, 10);
-  const lbg = chainPts(16, 60, 19, 150, 2, 8);
-  return (
-    <SVGBox vb={VB}>
-      <KappaBundle y={108} k={true}/>
-      <g style={anim('dock')}><Mannan pts={kgm} kgm={true} faceAt={0}/></g>
-      <g style={anim('dockUp', 6, 0.6)}><Mannan pts={lbg} galAt={[9, 10, 12, 13]} faceAt={15}/></g>
-      <g style={anim('glowOn')}><Glow x={60} y={78} w={160} t="KGM 黏附段 ↓" tx={140} ty={46}/></g>
-      <g style={anim('glowOn')}><Glow x={56} y={141} w={150} t=""/></g>
-      <Label x={130} y={170} t="LBG 平滑區" fs={8.5} c="#8a6500" w={800}/>
-      <Label x={220} y={200} t="同一個 κ 骨架上，KGM 給韌性、LBG 給柔軟與保水" fs={9} c="#1a6a8a"/>
+      <StateLabel q={q} on="❄️ 冷卻：κ 捲成螺旋，KGM 貼上去 → 凝膠" off="🔥 加熱：κ 鬆開，KGM 離開 → 液體"/>
+      <KappaBundle y={mix(146, 128, q)} q={q}/>
+      <g opacity={q}><rect x={84} y={78} width={242} height={22} rx="10" fill="#FFE066" opacity=".45"/></g>
+      <g transform={`translate(0,${mix(-8, 4, q)})`}><Mannan pts={kgm} kgm={true}/></g>
+      <Label x={220} y={201} t="KGM 光滑長段貼在 κ 螺旋表面（主流模型之一，仍有爭論）→ 更韌、少出水" fs={9} c="#1a6a8a"/>
     </SVGBox>
   );
 }
 function DiaIotaLBG() {
-  const lbg = chainPts(20, 40, 18, 52, 6, 9);
+  const lbg = chainPts(20, 40, 18, 64, 4, 9);
   return (
     <SVGBox vb={VB}>
-      <Helix x0={30} x1={410} y={128} amp={12} per={76} nPer={7} r={5.5} seqs={[['GalS','AnGS'],['AnGS','GalS']]} faceStrand={-1}/>
-      <Helix x0={30} x1={410} y={172} amp={12} per={76} nPer={7} r={5.5} seqs={[['GalS','AnGS'],['AnGS','GalS']]} phase={1.2} faceStrand={-1}/>
+      <Helix x0={30} x1={410} y={126} amp={11} per={76} nPer={8} r={5} spin={0} seqs={[['GalS','AnGS'],['AnGS','GalS']]} faceStrand={-1}/>
+      <Helix x0={30} x1={410} y={172} amp={11} per={76} nPer={8} r={5} spin={0} seqs={[['GalS','AnGS'],['AnGS','GalS']]} phase={1.2} faceStrand={-1}/>
       {[100, 220, 340].map(x => <Ion key={x} x={x} y={150} t="Ca²⁺" r={7.5}/>)}
       <g style={anim('miss', 6)}><Mannan pts={lbg} galAt={[5, 7, 8, 13, 15, 16]}/></g>
-      <g>{[90, 210, 330].map(x => <text key={x} x={x} y={95} fontSize="16" textAnchor="middle" fill="#d93025" fontWeight="800" style={{...anim('missMark', 6), transformBox:'fill-box', transformOrigin:'center'}}>✕</text>)}</g>
-      <Label x={220} y={112} t="LBG 幾乎黏不上 ι（ι 的硫酸根太多、螺旋表面不適合）" fs={8.5} c="#6b3fa0"/>
-      <Label x={220} y={204} t="⚠️ 文獻：ι + LBG 協同很弱或沒有；LBG 在豆花裡主要是讓口感滑順、保水" fs={8.5} c="#b45309"/>
+      <g>{[90, 210, 330].map(x => <text key={x} x={x} y={101} fontSize="16" textAnchor="middle" fill="#d93025" fontWeight="800" style={{...anim('missMark', 6), transformBox:'fill-box', transformOrigin:'center'}}>✕</text>)}</g>
+      <Label x={220} y={17} t="LBG 靠近又彈開：幾乎黏不上 ι 螺旋" fs={10.5} c="#6b3fa0" w={800}/>
+      <Label x={220} y={204} t="⚠️ 文獻：ι + LBG 協同很弱或沒有；LBG 在豆花裡主要是讓口感滑順、保水" fs={9} c="#b45309"/>
+    </SVGBox>
+  );
+}
+function DiaMesona() {
+  const t = useTime(), q = gelState(t);
+  const Y = [62, 108, 154];
+  const link = [[70, 0], [178, 0], [300, 0], [124, 1], [246, 1], [360, 1]];
+  return (
+    <SVGBox vb={VB}>
+      <StateLabel q={q} on="❄️ 冷卻：仙草膠把澱粉鏈連成網子 → 仙草凍" off="🔥 熱的時候：各自游動 → 燒仙草是濃稠液體"/>
+      {Y.map((y, k) => <Chain key={k} pts={chainPts(25, 32, 15.6, mix(y + (k - 1)*7, y, q), mix(8, 3, q), 9, k*1.8 + t*(1 - q)*0.5)} seq={['Glc']} r={5.6} faceAt={k ? -1 : 0} wob={mix(3, 1, q)}/>)}
+      {link.map(([x, k], i) => {
+        const y0 = Y[k] + 9, n = 5, a = (1 - q)*(1.1 + 0.3*Math.sin(t + i));
+        const cx = x + (1 - q)*14*Math.sin(t*0.8 + i*2), cy = y0 + 14;
+        const pts = Array.from({length:n}, (_, j) => { const d = (j - 2)*7.4; return { x: cx + d*Math.sin(a), y: cy + d*Math.cos(a) }; });
+        return <g key={i}><g opacity={q*0.5}><ellipse cx={x} cy={cy} rx="13" ry="25" fill="#9DB07F"/></g>
+          <Chain pts={pts} seq={['GalA','GalA','Gal']} r={4.4} faceAt={-1} wob={0}/></g>;
+      })}
+      <Label x={220} y={201} t="黃＝澱粉（葡萄糖鏈），紅綠短鏈＝仙草膠 · 連接方式為示意" fs={9} c="#4c5c39"/>
     </SVGBox>
   );
 }
 function DiaXanthanLBG() {
-  const lbg = [...chainPts(4, 24, 14, 100, 0, 8).map((p, i) => ({x:p.x, y:110 - i*3})),
-               ...chainPts(11, 80, 14, 100, 0.5, 10),
-               ...chainPts(7, 234, 14, 110, 4, 8)];
+  const t = useTime(), q = gelState(t), d = mix(24, 0, q);
+  const lbg = chainPts(26, 45, 14, 106, 1, 12);
   return (
     <SVGBox vb={VB}>
-      <XanthanRod y={80} x0={40} n={14} dir={-1}/>
-      <XanthanRod y={150} x0={130} n={14} dir={1}/>
-      <g style={anim('glowOn')}><Glow x={76} y={100} w={160} t="↑ LBG 平滑區夾在三仙膠鏈之間" tx={150} ty={126}/></g>
-      <g style={anim('dockLeft')}><Mannan pts={lbg} galAt={[16, 17, 19, 20]}/></g>
-      <Label x={220} y={204} t="兩個都不會單獨凝膠，混在一起加熱後冷卻 → 有彈性、熱可逆凝膠" fs={9} c="#a06010"/>
+      <StateLabel q={q} on="❄️ 冷卻：平滑區被三仙膠夾住 → 連成網子" off="🔥 加熱：彼此分開 → 會流動"/>
+      <g opacity={q}><Glow x={38} y={106} w={116} t=""/><Glow x={272} y={106} w={130} t=""/></g>
+      {[38, 276].map(x => (
+        <g key={x}>
+          <g transform={`translate(0,${-d})`}><XanthanRod y={88} x0={x} n={8} dir={-1}/></g>
+          <g transform={`translate(0,${d})`}><XanthanRod y={124} x0={x} n={8} dir={1}/></g>
+        </g>
+      ))}
+      <Mannan pts={lbg} galAt={[9, 10, 12, 13, 14]}/>
+      <Label x={216} y={130} t="毛茸區：黏不住" fs={9} c="#2a7a3a"/>
+      <Label x={220} y={201} t="同一條 LBG 的兩段平滑區，各黏住一組三仙膠 → 有彈性、熱可逆" fs={9} c="#a06010"/>
     </SVGBox>
   );
 }
@@ -605,81 +681,98 @@ function DiaXanthanGuar() {
   return (
     <SVGBox vb={VB}>
       <XanthanRod y={60} x0={30} n={16} dir={1}/>
-      <XanthanRod y={185} x0={160} n={14} dir={-1}/>
+      <XanthanRod y={180} x0={160} n={14} dir={-1}/>
       <g style={anim('tangle', 3.2)}><Mannan pts={guarA} galAt={[1, 3, 5, 7, 9, 11, 13, 15]} faceAt={0}/></g>
       <g style={anim('tangle', 3.8, 0.8)}><Mannan pts={guarB} galAt={[0, 2, 4, 6, 8, 10, 12]} faceAt={13}/></g>
       <Label x={330} y={22} t="側枝太多＝沒有平滑區" fs={8.5} c="#4a7a2a"/>
       <Label x={330} y={34} t="→ 只會「纏繞」，不會「黏合」" fs={8.5} c="#4a7a2a"/>
-      <Label x={110} y={204} t="結果：黏度大增，但不成膠" fs={9} c="#a06010"/>
+      <Label x={220} y={204} t="結果：黏度大增，但不成膠" fs={9} c="#a06010"/>
     </SVGBox>
   );
 }
 function DiaXanthanKGM() {
-  const kgm = [...chainPts(4, 20, 14, 30, 0, 8).map((p, i) => ({x:p.x, y:30 + i*13})),
-               ...chainPts(15, 76, 14, 100, 0.5, 10),
-               ...chainPts(4, 286, 14, 120, 0, 8).map((p, i) => ({x:p.x, y:110 + (i + 1)*13}))];
+  const t = useTime(), q = gelState(t), d = mix(24, 0, q);
+  const kgm = chainPts(26, 45, 14, 106, 1, 12);
   return (
     <SVGBox vb={VB}>
-      <XanthanRod y={78} x0={40} n={15} dir={-1}/>
-      <XanthanRod y={150} x0={140} n={15} dir={1}/>
-      <g style={anim('glowOn')}><Glow x={70} y={100} w={210} t="↑ KGM 長段跟三仙膠骨架結合" tx={170} ty={126}/></g>
-      <g style={anim('dockLeft')}><Mannan pts={kgm} kgm={true}/></g>
-      <Label x={220} y={204} t="KGM 完全沒有側枝 → 比 LBG 更容易黏合 → 凝膠更強更韌" fs={9} c="#a06010"/>
+      <StateLabel q={q} on="❄️ 冷卻：KGM 整段被三仙膠夾住 → 凝膠" off="🔥 加熱：彼此分開 → 會流動"/>
+      <g opacity={q}><Glow x={38} y={106} w={364} t=""/></g>
+      <g transform={`translate(0,${-d})`}><XanthanRod y={88} x0={38} n={16} dir={-1}/></g>
+      <g transform={`translate(0,${d})`}><XanthanRod y={124} x0={158} n={16} dir={1}/></g>
+      <Mannan pts={kgm} kgm={true}/>
+      <Label x={220} y={201} t="KGM 側枝很少 → 可貼合的段落比 LBG 長 → 通常更強更韌" fs={9} c="#a06010"/>
     </SVGBox>
   );
 }
 function DiaHAGellan() {
+  const t = useTime(), q = gelState(t);
   return (
     <SVGBox vb={VB}>
-      <GellanHelix x0={30} x1={410} y={52} acyl={true}/>
-      <GellanHelix x0={30} x1={410} y={150} acyl={true} faceStrand={-1}/>
-      <Label x={220} y={104} t="螺旋之間被醯基毛球隔開 → 只能鬆鬆地連在一起" fs={9} c="#b04060"/>
-      <Label x={220} y={204} t="不需要另外加離子 · 約 70–80°C 就會凝固，加熱又融化（熱可逆）" fs={8.5}/>
+      <StateLabel q={q} on="❄️ 低於約 70–80°C：捲成螺旋，輕輕靠著 → 軟凝膠" off="🔥 高於約 70–80°C：螺旋鬆開 → 液體"/>
+      <GellanHelix x0={30} x1={410} y={mix(66, 74, q)} acyl={true} spin={0} q={q} sep={9}/>
+      <GellanHelix x0={30} x1={410} y={mix(146, 136, q)} acyl={true} faceStrand={-1} spin={0} q={q} sep={9}/>
+      <Label x={220} y={201} t="毛球擋著，螺旋不能抱緊 → 網子很鬆 → 軟、有彈性；不用另外加離子" fs={9} c="#b04060"/>
     </SVGBox>
   );
 }
 function DiaLAGellan() {
+  const t = useTime(), {q, op} = playState(t), g = mix(49, 39, q);
   return (
     <SVGBox vb={VB}>
-      <GellanHelix x0={30} x1={410} y={60} acyl={false}/>
-      <GellanHelix x0={30} x1={410} y={105} acyl={false} faceStrand={-1}/>
-      <GellanHelix x0={30} x1={410} y={150} acyl={false} faceStrand={-1}/>
-      {[90, 220, 350].map((x, i) => <g key={x} style={anim('ionIn', 5, i*0.3)}><Ion x={x} y={82} t="Ca²⁺" r={7.5}/></g>)}
-      {[150, 290].map((x, i) => <g key={x} style={anim('ionIn', 5, 0.9 + i*0.3)}><Ion x={x} y={128} t="Ca²⁺" r={7.5}/></g>)}
-      <Label x={220} y={198} t="光滑螺旋被 Ca²⁺ 扣得很緊、排得很整齊 → 硬、脆、晶瑩透明" fs={9} c="#1a5a90"/>
+      <StateLabel q={q} on="加入 Ca²⁺：螺旋被扣緊、排整齊 → 硬脆凝膠" off="離子不夠：負電互相排斥 → 螺旋靠不攏"/>
+      <g opacity={op}>
+        <GellanHelix x0={30} x1={410} y={107 - g} acyl={false} spin={0}/>
+        <GellanHelix x0={30} x1={410} y={107} acyl={false} faceStrand={-1} spin={0}/>
+        <GellanHelix x0={30} x1={410} y={107 + g} acyl={false} faceStrand={-1} spin={0}/>
+        {[[90, -1], [220, -1], [350, -1], [150, 1], [290, 1]].map(([x, d]) => (
+          <g key={x} opacity={smooth(q*3)}><Ion x={mix(x < 220 ? -20 : 460, x, q)} y={107 + d*g/2} t="Ca²⁺" r={7.5}/></g>))}
+      </g>
+      <Label x={220} y={201} t="沒有毛球擋路，光滑螺旋可以緊密堆疊 → 硬、脆、透明" fs={9} c="#1a5a90"/>
     </SVGBox>
   );
 }
 function DiaHMPectin() {
-  const a = chainPts(18, 30, 21, 70, 6, 9), b = chainPts(18, 50, 21, 130, 6, 9, 2);
+  const t = useTime(), {q, op} = playState(t);
+  const a = chainPts(18, 32, 22, mix(66, 84, q), 4, 9), b = chainPts(18, 32, 22, mix(142, 124, q), 4, 9);
+  const sugar = [[46, 40], [130, 36], [220, 42], [310, 36], [394, 40], [80, 176], [175, 172], [270, 176], [365, 172]];
+  const row = (pts, d) => pts.map((p, i) => i % 4 !== 3
+    ? <Tag key={i} x={p.x} y={p.y + d*13} t="Me" c="#FFE0D6" fs={6}/>
+    : <text key={i} x={p.x} y={p.y + d*13 + 3} fontSize="9" textAnchor="middle" fontWeight="800" fill={q > 0.5 ? '#8a8a90' : '#c02020'}>{q > 0.5 ? 'H' : '−'}</text>);
   return (
     <SVGBox vb={VB}>
-      <g style={anim('zipTop')}><Chain pts={a} seq={['GalA']} faceAt={0} wob={0}/>
-      {a.map((p, i) => i % 4 !== 3 ? <Tag key={i} x={p.x} y={p.y + 14} t="Me" c="#FFE0D6" fs={6}/> : null)}</g>
-      <g style={anim('zipBot')}><Chain pts={b} seq={['GalA']} faceAt={-1} wob={0}/>
-      {b.map((p, i) => i % 4 !== 1 ? <Tag key={i} x={p.x} y={p.y - 14} t="Me" c="#FFE0D6" fs={6}/> : null)}</g>
-      <g style={anim('glowOn')}><Glow x={120} y={100} w={170} t="甲酯互相靠攏（疏水作用）＋ 氫鍵" tx={205} ty={104}/></g>
-      {[[40, 24], [120, 30], [210, 22], [300, 30], [380, 24], [70, 180], [180, 186], [300, 180]].map(([x, y], i) => (
-        <g key={i}><polygon points={`${x},${y - 8} ${x + 7},${y - 4} ${x + 7},${y + 4} ${x},${y + 8} ${x - 7},${y + 4} ${x - 7},${y - 4}`} fill="#fff" stroke="#e0a090" strokeWidth="1.2"/>
-        <text x={x} y={y + 3} fontSize="6.5" textAnchor="middle" fill="#c05040" fontWeight="800">糖</text></g>
-      ))}
-      <Label x={360} y={204} t="H⁺：壓掉負電" fs={8.5} c="#c02020"/>
-      <Label x={150} y={204} t="糖：把水搶走，逼鏈靠近" fs={8.5} c="#c05040"/>
+      <StateLabel q={q} on="加酸 ＋ 高糖：鏈被逼近、互相貼合 → 果醬凝膠" off="只有果膠和水：負電互斥、被水包圍 → 不凝膠"/>
+      <g opacity={op}>
+        <g opacity={q}><rect x={24} y={93} width={392} height={22} rx="10" fill="#FFE066" opacity=".4"/></g>
+        <Chain pts={a} seq={['GalA']} faceAt={0} wob={0}/>{row(a, 1)}
+        <Chain pts={b} seq={['GalA']} faceAt={-1} wob={0}/>{row(b, -1)}
+        {sugar.map(([x, y], i) => (
+          <g key={i}>
+            <g opacity={smooth(q*2.5)}><polygon points={`${x},${y - 8} ${x + 7},${y - 4} ${x + 7},${y + 4} ${x},${y + 8} ${x - 7},${y + 4} ${x - 7},${y - 4}`} fill="#fff" stroke="#e0a090" strokeWidth="1.2"/>
+            <text x={x} y={y + 3} fontSize="7" textAnchor="middle" fill="#c05040" fontWeight="800">糖</text></g>
+            <Drop x={mix(x + (i % 2 ? 14 : -10), x + 13, q)} y={mix(i % 2 ? 108 : 98, y, q)} r={4}/>
+          </g>
+        ))}
+      </g>
+      <Label x={220} y={201} t="酸：− 變成 H，不再互斥 ｜ 糖：把水搶走 ｜ 甲酯靠攏（疏水）＋ 氫鍵" fs={9} c="#c05040"/>
     </SVGBox>
   );
 }
 function DiaLMPectin() {
-  const top = chainPts(22, 30, 18, 80, 0, 8), bot = chainPts(22, 30, 18, 124, 0, 8);
+  const t = useTime(), {q, op} = playState(t);
+  const top = chainPts(22, 30, 18, mix(74, 84, q), 0, 8), bot = chainPts(22, 30, 18, mix(138, 126, q), 0, 8);
+  const neg = i => i > 2 && i < 19 && i % 2 === 0;
   return (
     <SVGBox vb={VB}>
-      <Zone x={100} y={66} w={240} h={72} c="#F2B300"/>
-      <g style={anim('zipTop')}><Chain pts={top} seq={['GalA']} faceAt={0} wob={0}/>
-      {[0, 1, 19, 21].map(i => <Tag key={i} x={top[i].x} y={top[i].y - 14} t="Me" c="#FFE0D6" fs={6}/>)}</g>
-      <g style={anim('zipBot')}><Chain pts={bot} seq={['GalA']} faceAt={-1} wob={0}/>
-      {[2, 20].map(i => <Tag key={i} x={bot[i].x} y={bot[i].y + 15} t="Me" c="#FFE0D6" fs={6}/>)}</g>
-      {[5, 8, 11, 14, 17].map((i, k) => <g key={i} style={anim('ionIn', 6, k*0.15)}><Ion x={top[i].x + 9} y={102} t="Ca²⁺" r={8}/></g>)}
-      <Label x={220} y={40} t="一整段沒戴帽子的 COO⁻ 對齊 → Ca²⁺ 像雞蛋一樣卡進蛋盒" fs={9} c="#c05010"/>
-      <Label x={220} y={196} t="不需要高糖，pH 範圍寬 → 低糖果醬、果凍、優格果粒" fs={9}/>
+      <StateLabel q={q} on="加入 Ca²⁺：像雞蛋卡進蛋盒 → 兩條鏈扣在一起" off="沒有鈣：兩條鏈都帶負電 → 互相排斥"/>
+      <g opacity={op}>
+        <g opacity={q}><Zone x={108} y={70} w={254} h={70} c="#F2B300"/></g>
+        <Chain pts={top} seq={['GalA']} faceAt={0} wob={0}/><Chain pts={bot} seq={['GalA']} faceAt={-1} wob={0}/>
+        {[0, 1, 19, 21].map(i => <Tag key={i} x={top[i].x} y={top[i].y - 14} t="Me" c="#FFE0D6" fs={6}/>)}
+        {[2, 20].map(i => <Tag key={i} x={bot[i].x} y={bot[i].y + 15} t="Me" c="#FFE0D6" fs={6}/>)}
+        <g opacity={1 - q}>{top.map((p, i) => neg(i) ? <g key={i} fontSize="10" textAnchor="middle" fontWeight="800" fill="#c02020"><text x={p.x} y={p.y + 17}>−</text><text x={p.x} y={bot[i].y - 10}>−</text></g> : null)}</g>
+        {[5, 8, 11, 14, 17].map(i => <g key={i} opacity={smooth(q*3)}><Ion x={mix(i < 11 ? -20 : 460, top[i].x + 9, q)} y={105} t="Ca²⁺" r={8}/></g>)}
+      </g>
+      <Label x={220} y={201} t="一整段沒戴帽子的 COO⁻ 才扣得住鈣 · 不需要高糖 → 低糖果醬、優格果粒" fs={9} c="#c05010"/>
     </SVGBox>
   );
 }
@@ -695,49 +788,134 @@ function DiaCMC() {
             <text x={p.x} y={p.y - 10.6} fontSize="6" textAnchor="middle" fill="#fff" fontWeight="800">−</text></g> : null)}</g>
         );
       })}
-      {[[130, 85], [270, 92], [180, 175], [60, 70]].map(([x, y], i) => <text key={i} x={x} y={y} fontSize="12" fill="#5BA4D8" fontWeight="800">⟷</text>)}
+      {[[131, 52, '↔'], [262, 50, '↔'], [84, 86, '↕'], [222, 104, '↕'], [350, 82, '↕'], [176, 136, '↔'], [306, 132, '↔']].map(([x, y, a], i) => <text key={i} x={x} y={y} fontSize="14" textAnchor="middle" fill="#5BA4D8" fontWeight="800">{a}</text>)}
       <Label x={220} y={202} t="負電互相排斥 → 鏈伸展、佔空間 → 只增稠，不會互相扣住成膠" fs={9} c="#3a6a88"/>
     </SVGBox>
   );
 }
-function DiaArabic() {
-  const drops = [[110, 105, 40], [300, 100, 46]];
+function DiaAgar() {
+  const t = useTime(), q = gelState(t), g = mix(34, 24, q);
+  const h = {x0:30, x1:410, amp:11, per:80, nPer:8, r:5.5, spin:0, q, sep:9, seqs:[['Gal','AnL'],['AnL','Gal']]};
   return (
     <SVGBox vb={VB}>
+      <StateLabel q={q} on="❄️ 降到約 32–43°C：捲成螺旋、聚在一起 → 凝固" off="🔥 要熱到約 85°C：螺旋才鬆開 → 融化"/>
+      <Helix {...h} y={106 - g*1.6}/>
+      <Helix {...h} y={106} phase={1} faceStrand={-1}/>
+      <Helix {...h} y={106 + g*1.6} phase={2} faceStrand={-1}/>
+      <Label x={220} y={201} t="幾乎不帶電，不用離子就會聚集 · 凝固和融化溫度差很多，所以放室溫不會化" fs={9} c="#1f7a6c"/>
+    </SVGBox>
+  );
+}
+function DiaAlginate() {
+  const t = useTime(), {q, op} = playState(t);
+  const seq = i => i < 5 || i > 16 ? ['ManA','ManA','GulA'][i % 3] : 'GulA';
+  const seqA = Array.from({length:22}, (_, i) => seq(i));
+  const mk = (base, d) => Array.from({length:22}, (_, i) => {
+    const loose = i < 5 ? (5 - i)/5 : i > 16 ? (i - 16)/5 : 0;
+    return { x: 30 + i*18, y: base + d*loose*24 + (loose + (1 - q)*0.6)*4*Math.sin(i*0.9 + t*1.2 + d) };
+  });
+  const top = mk(mix(74, 84, q), -1), bot = mk(mix(136, 126, q), 1);
+  return (
+    <SVGBox vb={VB}>
+      <StateLabel q={q} on="遇到 Ca²⁺：G 段立刻扣成蛋盒 → 凝膠（加熱不會融化）" off="沒有鈣：溶在水裡，帶負電、互相分開"/>
+      <g opacity={op}>
+        <g opacity={q}><Zone x={106} y={70} w={228} h={70} c="#5FA777"/></g>
+        <Chain pts={top} seq={seqA} faceAt={0} wob={0}/><Chain pts={bot} seq={seqA} faceAt={-1} wob={0}/>
+        {[5, 7, 9, 11, 13, 15].map(i => <g key={i} opacity={smooth(q*3)}><Ion x={mix(i < 10 ? -20 : 460, 39 + i*18, q)} y={105} t="Ca²⁺" r={8}/></g>)}
+      </g>
+      <Label x={220} y={201} t="深綠＝G 段（扣鈣、變硬） ｜ 淺綠＝M 為主的段落（鬆散、柔軟）" fs={9} c="#2f6b45"/>
+    </SVGBox>
+  );
+}
+function DiaPGA() {
+  const t = useTime(), {q, op} = playState(t);
+  const side = (x0, pga) => [70, 98, 126, 154].map((y, k) => {
+    const yy = pga ? y : mix(y, 140 + (k - 1.5)*9, q), n = 10;
+    const pts = Array.from({length:n}, (_, i) => ({ x: x0 + i*17, y: yy + mix(5, pga ? 5 : 2, q)*Math.sin(i*0.8 + k*1.7 + t*(pga ? 1.2 : 1.2*(1 - q))) }));
+    return <g key={k}><Chain pts={pts} seq={['ManA','GulA','ManA']} r={5} faceAt={-1} wob={0}/>
+      {pts.map((p, i) => pga ? (i % 4 !== 3 ? <Tag key={i} x={p.x} y={p.y - 11} t="PG" c="#EEF5C4" fs={5.5}/> : null)
+        : (i % 2 ? <text key={i} x={p.x} y={p.y - 8} fontSize="9" textAnchor="middle" fontWeight="800" fill={q > 0.5 ? '#8a8a90' : '#c02020'}>{q > 0.5 ? 'H' : '−'}</text> : null))}</g>;
+  });
+  return (
+    <SVGBox vb={VB}>
+      <StateLabel q={q} on="加酸到約 pH 3：海藻酸鈉結塊或析出，PGA 仍然溶解" off="中性水中：兩種都溶得好" cOff="#1a5a90" cOn="#6b7a1a"/>
+      <line x1="220" y1="30" x2="220" y2="186" stroke="#e5e5ea" strokeWidth="1.5"/>
+      <Label x={110} y={40} t="海藻酸鈉" fs={10} c="#2f6b45" w={800}/><Label x={330} y={40} t="PGA" fs={10} c="#6b7a1a" w={800}/>
+      <g opacity={op}>{side(32, false)}{side(252, true)}
+        <g opacity={q}><Label x={110} y={182} t="聚成一團" fs={9} c="#c62828" w={800}/><Label x={330} y={182} t="維持分散、增稠" fs={9} c="#1e6f43" w={800}/></g></g>
+      <Label x={220} y={202} t="PG 蓋住大部分羧基 → 酸也壓不垮 → 適合酸性飲料、啤酒泡沫" fs={9} c="#6b7a1a"/>
+    </SVGBox>
+  );
+}
+function DiaCitrus() {
+  const t = useTime(), {q, op} = playState(t);
+  const f = Array.from({length:27}, (_, i) => {
+    const b = i % 3, cx0 = 90 + b*130, cy0 = 106 + (Math.floor(i/3) - 4)*4;
+    const cx1 = 58 + i*12.4, cy1 = 82 + (i*29 % 50), a1 = ((i*47) % 100 - 50)*Math.PI/180;
+    return { cx: mix(cx0, cx1, q), cy: mix(cy0, cy1, q), a: mix(0.08*(b - 1), a1, q) + 0.03*Math.sin(t + i), L: mix(46, 44, q), c: ['#E0A040','#F2C879','#D08F35'][i % 3] };
+  });
+  return (
+    <SVGBox vb={VB}>
+      <StateLabel q={q} on="均質後：纖維打開、互相勾成網子 → 把水卡住" off="均質前：纖維黏成一束束，水在外面自由流動"/>
+      <g opacity={op}>
+        {f.map((k, i) => { const dx = Math.cos(k.a)*k.L, dy = Math.sin(k.a)*k.L; return (
+          <path key={i} d={`M${k.cx - dx} ${k.cy - dy} Q${k.cx + dy*0.25} ${k.cy - dx*0.18} ${k.cx + dx} ${k.cy + dy}`} stroke={k.c} strokeWidth="3.4" fill="none" strokeLinecap="round"/>); })}
+        {Array.from({length:14}, (_, i) => <Drop key={i} x={mix(30 + i*29, 48 + (i*89 % 350), q) + 3*(1 - q)*Math.sin(t*2 + i)} y={mix(i % 2 ? 48 : 168, 62 + (i*37 % 92), q)} r={4.6}/>)}
+      </g>
+      <Label x={220} y={201} t="靠纖維勾在一起，不是凝膠 → 靜置撐得住、攪拌會流動" fs={9} c="#9a6210"/>
+    </SVGBox>
+  );
+}
+function DiaArabic() {
+  const t = useTime(), k = (1 + Math.cos(t*1.1))/2; // 1 = 靠到最近（外殼相碰），0 = 被推開
+  const cols = [S.Gal.c, S.Ara.c, S.Rha.c, S.GlcA.c];
+  const drops = [[mix(112, 146, k), 104, 38], [mix(316, 282, k), 104, 44]];
+  return (
+    <SVGBox vb={VB}>
+      <Label x={220} y={17} t="油滴靠近時，外層的醣先碰到 → 互相推開，不會合併" fs={10.5} c="#806020" w={800}/>
       {drops.map(([x, y, r], i) => (
         <g key={i}>
           <circle cx={x} cy={y} r={r} fill="#FFF3B0" stroke="#F2C94C" strokeWidth="2"/>
-          <text x={x} y={y + 4} fontSize="11" textAnchor="middle" fill="#a07800" fontWeight="800">油滴</text>
-          <g style={{animation:`spin ${16 + i*4}s linear infinite`, transformOrigin:`${x}px ${y}px`, transformBox:'view-box'}}>
-          {Array.from({length:9}, (_, j) => {
-            const a = j / 9 * 2*Math.PI;
-            const bx = x + Math.cos(a)*(r + 14), by = y + Math.sin(a)*(r + 14);
+          <text x={x} y={y + 4} fontSize="12" textAnchor="middle" fill="#a07800" fontWeight="800">油滴</text>
+          {Array.from({length:10}, (_, j) => {
+            const a = (j + 0.5*i)/10*2*Math.PI + 0.06*Math.sin(t*1.4 + j), ux = Math.cos(a), uy = Math.sin(a);
+            const at = (d, o) => [x + ux*(r + d) - uy*o, y + uy*(r + d) + ux*o];
+            const [lx, ly] = at(12, 0);
             return (
-              <g key={j}><line x1={x + Math.cos(a)*r} y1={y + Math.sin(a)*r} x2={bx} y2={by} stroke={S.AA.c} strokeWidth="3"/>
-              <Bead x={bx} y={by} r={7} c={[S.Gal.c, S.Ara.c, S.Rha.c][j % 3]} face={i === 0 && j === 7}/></g>
+              <g key={j}><line x1={x + ux*(r - 4)} y1={y + uy*(r - 4)} x2={lx} y2={ly} stroke={S.AA.c} strokeWidth="4" strokeLinecap="round"/>
+              {[[10, 0], [15, 6], [15, -6], [20, 0]].map(([d, o], n) => { const [bx, by] = at(d, o); return <Bead key={n} x={bx} y={by} r={4.4} c={cols[(j + n) % 4]}/>; })}</g>
             );
           })}
-          </g>
         </g>
       ))}
-      <Label x={220} y={204} t="蛋白質端抓住油、醣球朝外撐開 → 油滴不會黏在一起（乳化）" fs={9} c="#806020"/>
+      <Label x={220} y={201} t="粉紅＝蛋白質，抓住油；彩色＝醣，朝水中撐開（乳化）" fs={9} c="#806020"/>
     </SVGBox>
   );
 }
 function DiaGelatin() {
-  const coils = [[20, 40], [20, 170], [330, 40], [330, 170], [170, 20], [170, 190]];
+  const t = useTime(), q = gelState(t);
+  const junctions = [{ x0:84, x1:180, chains:[0, 1, 2] }, { x0:262, x1:358, chains:[2, 3, 4] }];
+  const chains = [
+    { seed:0, sol:58,  way:[[16,42],[76,78],[188,78],[300,46],[424,56]] },
+    { seed:1, sol:82,  way:[[16,82],[76,78],[188,78],[286,168],[340,170],[424,168]] },
+    { seed:2, sol:106, way:[[16,118],[76,78],[188,78],[254,126],[366,126],[424,92]] },
+    { seed:3, sol:130, way:[[16,150],[130,136],[254,126],[366,126],[424,126]] },
+    { seed:4, sol:154, way:[[16,176],[150,170],[254,126],[366,126],[424,152]] },
+  ];
+  const cold = q > 0.5;
   return (
     <SVGBox vb={VB}>
-      {coils.map(([x, y], i) => (
-        <path key={i} d={`M${x} ${y} C ${x + 40} ${y + (i % 2 ? -50 : 50)}, ${x + 60} ${y + (i % 2 ? -10 : 10)}, ${x + 90} ${y + (i % 2 ? -30 : 30)}`}
-          stroke={['#9fb8e0', '#7d93c4', '#b7c9ea'][i % 3]} strokeWidth="5" fill="none" strokeLinecap="round"/>
-      ))}
-      <g style={anim('formMelt', 6)}><Helix x0={110} x1={200} y={70} amp={8} per={36} nPer={6} strands={3} r={5} seqs={[['AA'], ['AA'], ['AA']]}/></g>
-      <g style={anim('formMelt', 6, 0.5)}><Helix x0={230} x1={320} y={140} amp={8} per={36} nPer={6} strands={3} r={5} seqs={[['AA'], ['AA'], ['AA']]} phase={1}/></g>
-      <Label x={396} y={24} t="❄️ 冷 → 形成 ／ 🔥 熱 → 散開" fs={8.5} c="#3050A0" a="end"/>
-      <Label x={155} y={52} t="三股螺旋交聯點" fs={8.5} c="#3050A0"/>
-      <Label x={275} y={122} t="三股螺旋交聯點" fs={8.5} c="#3050A0"/>
-      <Label x={220} y={204} t="Bloom 越高 → 交聯點越多 → 越硬越彈；體溫附近就融化" fs={9} c="#3050A0"/>
+      <g opacity={q}>
+        <Zone x={72} y={60} w={120} h={36} c="#3050A0" t=""/>
+        <Zone x={250} y={108} w={120} h={36} c="#3050A0" t=""/>
+      </g>
+      <GelNet chains={chains} junctions={junctions} q={q} t={t}/>
+      <g opacity={q}>
+        <Label x={132} y={52} t="交聯點：三股螺旋" fs={9.5} c="#3050A0" w={800}/>
+        <Label x={310} y={101} t="交聯點：三股螺旋" fs={9.5} c="#3050A0" w={800}/>
+      </g>
+      <Label x={220} y={20} t={cold ? '❄️ 冷藏：鏈段互相纏繞，連成網子 → 凝膠' : '🔥 超過約 30–35°C：螺旋鬆開，鏈各自游動 → 液體'} fs={11} c={cold ? '#3050A0' : '#c0502a'} w={800}/>
+      <Label x={220} y={203} t={cold ? '綠色鏈同時穿過兩個交聯點，把整張網連起來 · Bloom 越高，凝膠越硬' : '沒有交聯點，網子就不見了 → 這就是「入口即化」；再冷藏又會重新纏起來'} fs={9} c="#3050A0"/>
     </SVGBox>
   );
 }
@@ -773,6 +951,12 @@ function FoodIcon({kind, c='#7EC8E3', size=46}) {
       <ellipse cx="24" cy="24" rx="19" ry="4.5" fill="#c58a3c"/>
       <path d="M11 24 C12 14, 36 14, 37 24 Z" fill="#fffaf0" stroke="#efe3c8" strokeWidth="1"/>
       <circle cx="31" cy="21" r="2" fill="#e05050"/><circle cx="16" cy="22" r="1.8" fill="#f2c94c"/>
+      <Mini x={24} y={33} s={.85}/></g>,
+    mesona: <g>
+      <path d="M5 24 Q24 50 43 24 Z" fill="#fff" stroke="#c9c9d0" strokeWidth="1.4"/>
+      <path d="M9 24 L12 14 L22 12 L25 24 Z" fill="#4a3f36"/><path d="M22 24 L25 11 L36 14 L39 24 Z" fill="#5d5046"/>
+      <path d="M14 16 L20 15" stroke="#fff" strokeWidth="1.6" opacity=".5" strokeLinecap="round"/>
+      <path d="M24 11 C20 4, 28 3, 25 11" fill="#7fae5a"/>
       <Mini x={24} y={33} s={.85}/></g>,
     gummy: <g>
       <rect x="10" y="12" width="28" height="26" rx="11" fill={c}/>
@@ -1027,7 +1211,7 @@ const ZONE0 = [
       '文獻':'Armisen R. & Galatas F. (1987) FAO Fisheries Technical Paper 288, Ch.1 Agar' } },
   { id:'alginate', name:'海藻酸鈉', en:'Sodium Alginate', color:C.alginate, border:'#2f6b45', art:<ArtAlginate/>,
     pros:['冷水可溶，室溫遇鈣就凝膠，不用加熱', '鈣凝膠加熱到 100°C 仍不融化，適合要再煮、再烤的產品', '可做晶球（爆珠）、人造魚卵、重組食品', '可選規格：高 G 較硬、高 M 較軟有彈性'],
-    cons:['遇鈣反應很快，容易結塊不均，要控制鈣的釋放', '酸性下會析出海藻酸，不適合直接用在酸性飲料（可改用 PGA）', '硬水、牛奶裡的鈣會妨礙溶解', '台灣有用量上限：10 g/kg 以下'],
+    cons:['遇鈣反應很快，容易結塊不均，要控制鈣的釋放', '酸性下會結塊或析出海藻酸，不適合直接用在酸性飲料（可改用 PGA）', '硬水、牛奶裡的鈣會妨礙溶解', '台灣有用量上限：10 g/kg 以下'],
     kid:['海藻酸鈉來自褐色海藻，由深綠、淺綠兩種珠子串成', '一碰到鈣，深綠色那段就像蛋盒夾住雞蛋一樣扣起來，馬上變成果凍。珍珠一樣的「爆珠」就是這樣做的'],
     uni:['β-1,4-D-甘露糖醛酸（M）與 α-1,4-L-古羅糖醛酸（G）的線性嵌段共聚物，含 GG、MM、MG 段', 'G 段與 Ca²⁺ 協同結合成 egg-box 接合區，凝膠熱不可逆；G 比例越高越剛硬，Mg²⁺ 不會使其凝膠'],
     real:['✔ G / M 分段、Ca²⁺ 只扣在 G 段（蛋盒模型）', '✖ 真實 G 段是折起來的，這裡畫成直線；M / G 比例依海藻種類差很多'],
@@ -1054,12 +1238,22 @@ const ZONE0 = [
     data:{ '組成':'依製程差很多；一款文獻樣品為纖維素 60%、半纖維素 3.4%、蛋白質類 5%', '尺寸':'微纖維直徑約 3–4 nm', '溶解':'不溶，靠剪切分散',
       '流動性':'有屈服應力、觸變性（文獻測試濃度 0.4–2.0%）', '均質效果':'柳橙果肉經高壓均質後，屈服應力約增為 2 倍', '凝膠':'不形成典型凝膠，是纖維網絡',
       '文獻':'Serial M.R. et al. (2021) Food Structure 30:100237；Van Buggenhout S. et al. Influence of high-pressure homogenization on functional properties of orange pulp' } },
+  { id:'mesona', name:'仙草膠', en:'Hsian-tsao Gum (Mesona)', color:C.mesona, border:'#4c5c39', art:<ArtMesona/>,
+    pros:['和澱粉協同強，少量澱粉就能做出有彈性的凍', '台灣消費者熟悉，有天然、傳統的好形象', '燒仙草、仙草凍可用同一套原料，靠溫度切換口感', '加鈣可以提高凝膠的耐熱性'],
+    cons:['要搭配澱粉使用，配方和澱粉種類綁在一起', '本身顏色深、有草本味，不適合透明或清淡產品', '通常要加鹼熬煮才容易萃取，鹼量會影響風味', '品種、產地、存放時間不同，凝膠力有差異'],
+    kid:['仙草膠是從仙草這種植物煮出來的，是一條條短短的項鍊', '它自己不太會變成凍，可是跟澱粉手牽手以後，冷了就會變成黑黑 Q Q 的仙草凍；熱熱的時候就是燒仙草'],
+    uni:['酸性雜多醣，以半乳糖醛酸與半乳糖為主，另含其他中性糖；精細結構與鍵結仍在研究中', '與糊化澱粉在冷卻時形成分子間締合與三維網絡；鹽類使凝固與融化溫度上升，效果 K⁺ > Na⁺、Ca²⁺ > Mg²⁺'],
+    real:['✔ 富含半乳糖醛酸與半乳糖、帶負電', '✖ 糖的排列順序、側枝位置是示意，文獻還沒有定論'],
+    data:{ '來源':'仙草 Mesona chinensis（又稱 Mesona procumbens）', '分子量':'主要部分約 43–64 kDa（依植株新鮮度與存放而異）', '組成':'酸性雜多醣，富含半乳糖醛酸、半乳糖',
+      '電荷':'負電', '凝膠':'與澱粉搭配；澱粉：仙草膠 5：1、4：2、3：3 都有明顯協同；樹薯澱粉的凝膠通常較弱',
+      '鈣的影響':'Ca²⁺ 足夠時，加熱到 130°C 也很難完全融化', '萃取':'加鹼有助萃出多醣；一項台灣研究以碳酸鈉 0.3–0.5% 的凝膠、風味與口感最佳',
+      '文獻':'Lai L.S. & Chao S.J. (2000) A DSC study on the gel-sol transition of a starch and hsian-tsao leaf gum mixed system；Lai L.S. & Liao C.L. (2002) Cereal Chemistry 79:58；Ma S. et al. (2024) Current Research in Food Science — fresh or dried Mesona chinensis polysaccharide；仙草萃取加鹼比較（碳酸鈉、碳酸氫鈉）' } },
   { id:'gelatin', name:'動物明膠', en:'Gelatin (240 / 160 Bloom)', color:C.gel, border:'#3050A0', art:<ArtGelatin/>,
     pros:['入口即化（接近體溫就融化）', '彈性好、透明', '可起泡、成膜（棉花糖、膠囊）'],
     cons:['非素食；豬 / 牛來源有宗教飲食限制', '不耐熱：夏天或常溫流通容易融化', '新鮮鳳梨、奇異果、木瓜的蛋白酶會分解明膠，讓果凍凝不起來'],
     kid:['明膠是從膠原蛋白來的三條蛋白質繩子', '冰起來時繩子會一小段一小段重新纏成三股辮子，就變成果凍；一放進嘴巴（體溫）辮子就散開，所以入口即化'],
     uni:['Gly–X–Y 重複（X、Y 多為 Pro、Hyp），由膠原熱變性取得', '冷卻時部分片段回復成右旋三股超螺旋（每條鏈為左旋），作為物理交聯點；熔點約 30–35°C（依 Bloom 與濃度）'],
-    real:['✔ 部分回復膠原三股螺旋的凝膠機制', '✖ 胺基酸畫成同色珠子；真實每 3 個胺基酸就有 1 個甘胺酸'],
+    real:['✔ 部分回復膠原三股螺旋的凝膠機制', '✖ 只畫出鏈的走向，沒有畫一顆顆胺基酸；顏色只是用來分辨不同的鏈'],
     data:{ '分子量':'約 50–300 kDa（Bloom 越高通常越大）', '序列':'Gly–X–Y 重複（X、Y 常為 Pro、Hyp）',
       '螺旋':'每條鏈是左旋，三條鏈纏成右旋超螺旋', '電荷':'兩性（A 型 pI 約 7–9；B 型約 4.7–5.4）',
       '凝膠':'冷藏凝固；約 30–35°C 融化（依 Bloom 與濃度）→ 入口即化，但不耐熱、非植物性',
@@ -1119,6 +1313,13 @@ const ZONES = [
       ],
       m:{ label:'滑嫩、會晃', icon:'douhua', like:'豆花、嫩布丁', spoon:'輕輕就切開，切面滑順，會晃動', shape:'pudding', color:C.iota,
         r:{hard:1, elastic:3, brittle:1, clear:2, heat:3}, pos:28 } },
+    { id:'mesona-starch', short:'仙草凍', title:'仙草凍：仙草膠 + 澱粉', app:'仙草凍、燒仙草、嫩仙草', level:'strong', dia:<DiaMesona/>,
+      arrow:'煮到澱粉糊化 → 冷卻', ions:[],
+      mech:'澱粉加熱糊化後放出長長的葡萄糖鏈，仙草膠在冷卻時和它們締合，連成三維網子，凝膠強度比單用任何一種都高很多。熱量分析也看到：仙草膠或澱粉單獨時沒有明顯的凝固、融化訊號，混在一起才出現。鈣離子足夠時，網子更耐熱。確切的接點結構還沒有定論。',
+      cond:'要先煮到澱粉糊化；澱粉：仙草膠在 5：1 到 3：3 之間有明顯協同；澱粉種類會改變口感（樹薯較弱）；加鹽或鈣會提高凝固與融化溫度',
+      lit:['Lai L.S. & Chao S.J. (2000) A DSC study on the gel-sol transition of a starch and hsian-tsao leaf gum mixed system', 'Lai L.S. & Liao C.L. (2002) Cereal Chemistry 79:58 — 澱粉與脫色仙草膠的流變協同', 'Lai L.S. & Liao C.L. (2002) Dynamic rheology of structural development in starch/decolourised hsian-tsao leaf gum composite systems — 比例與澱粉種類'],
+      m:{ label:'軟Q、滑順', icon:'mesona', like:'仙草凍、嫩仙草', spoon:'滑順切開，切面有彈性', shape:'pudding', color:'#5B5148',
+        r:{hard:2, elastic:4, brittle:1, clear:0, heat:2}, pos:50 } },
     { id:'xanthan-lbg', short:'三仙膠+LBG', title:'三仙膠 + LBG', app:'寵物罐頭、果凍、冰品', level:'strong', dia:<DiaXanthanLBG/>,
       arrow:'混合加熱 → 冷卻', ions:[],
       mech:'兩者單獨都不會凝膠，混在一起卻能形成有彈性、熱可逆的凝膠。主流解釋是 LBG 的平滑區與三仙膠骨架結合；三仙膠在有序（螺旋）與無序狀態都可能參與。文獻多報告最大協同在 1：1 附近。',
@@ -1128,7 +1329,7 @@ const ZONES = [
         r:{hard:2, elastic:4, brittle:1, clear:2, heat:2}, pos:45 } },
     { id:'xanthan-kgm', short:'三仙膠+KGM', title:'三仙膠 + KGM', app:'低熱量果凍、素食加工品', level:'strong', dia:<DiaXanthanKGM/>,
       arrow:'混合加熱 → 冷卻', ions:[],
-      mech:'機制類似三仙膠 + LBG，但 KGM 沒有半乳糖側枝，可結合的光滑段更多，所以通常比 LBG 更強更韌。研究指出依三仙膠構形不同，可能有兩種結合方式，形成融點不同的凝膠；在 pH > 6 加熱處理還可做成熱不可逆凝膠（專利）。',
+      mech:'機制類似三仙膠 + LBG，但 KGM 沒有半乳糖側枝（只有少量分支），可結合的光滑段更多，所以通常比 LBG 更強更韌。研究指出依三仙膠構形不同，可能有兩種結合方式，形成融點不同的凝膠；在 pH > 6 加熱處理還可做成熱不可逆凝膠（專利）。',
       cond:'加熱後冷卻；鹽濃度會影響三仙膠構形與凝膠融點',
       lit:['Abbaszadeh A., MacNaughtan W., Sworn G., Foster T.J. (2016) Carbohydrate Polymers 144:168', 'US Patent 4,894,250 — 三仙膠 + 葡甘露聚醣熱不可逆凝膠'],
       m:{ label:'韌、有咬勁', icon:'jelly', iconC:'#B9A6E0', like:'蒟蒻果凍、素食加工品的Q彈感', spoon:'很難一次壓斷，會彈開', shape:'sphere', color:'#E8A33C',
@@ -1170,6 +1371,20 @@ const ZONES = [
       lit:['Grant G.T., Morris E.R., Rees D.A., Smith P.J.C., Thom D. (1973) FEBS Letters 32:195 — 蛋盒模型', 'Braccini I. & Pérez S. (2001) Biomacromolecules 2:1089 — 蛋盒模型更新'],
       m:{ label:'柔軟有形', icon:'yogurt', iconC:'#FFB085', like:'低糖果醬、優格果粒', spoon:'切得開，切面平滑，稍有彈性', shape:'pudding', color:C.lmPectin,
         r:{hard:3, elastic:2, brittle:3, clear:4, heat:3}, pos:40 } },
+    { id:'agar', short:'洋菜', title:'洋菜（寒天）', app:'寒天凍、羊羹、常溫甜點', level:'single', dia:<DiaAgar/>,
+      arrow:'煮沸溶解 → 冷卻', ions:[],
+      mech:'瓊脂糖鏈冷卻時捲成螺旋，因為幾乎不帶電，不用鉀或鈣就會自己聚成網子。特別的是約 32–43°C 才凝固，但要到約 85°C 才融化，這個溫差叫「熱遲滯」。',
+      cond:'要煮沸才完全溶解；不需離子、糖或酸；pH 約 5–8 較適合；做凝膠時用量最多約 1%',
+      lit:['Armisen R. & Galatas F. (1987) FAO Fisheries Technical Paper 288, Ch.1 Agar'],
+      m:{ label:'硬脆、不怕熱', icon:'crystal', like:'寒天凍、羊羹', spoon:'一壓就斷，切面乾淨', shape:'crystal', color:C.agar,
+        r:{hard:4, elastic:1, brittle:4, clear:3, heat:5}, pos:82 } },
+    { id:'alginate-ca', short:'海藻酸鈉+Ca', title:'海藻酸鈉 + Ca²⁺', app:'爆珠、晶球、重組食品', level:'single', dia:<DiaAlginate/>,
+      arrow:'+ Ca²⁺（室溫即可）', ions:['Ca²⁺'],
+      mech:'G 段像蛋盒一樣夾住 Ca²⁺，兩條鏈馬上扣在一起，不用加熱也不用冷卻。凝膠不會因加熱而融化。G 多則硬，M 多則軟而有彈性。',
+      cond:'需要 Ca²⁺（Mg²⁺ 不行）；pH 約 5–9 最穩定；硬水或牛奶會妨礙溶解；台灣用量上限 10 g/kg',
+      lit:['Grant G.T. et al. (1973) FEBS Letters 32:195 — 蛋盒模型', 'McHugh D.J. (1987) FAO Fisheries Technical Paper 288, Ch.2 Alginates'],
+      m:{ label:'薄膜有彈力、耐煮', icon:'gummy', iconC:'#8DBF7A', like:'爆珠外膜、人造魚卵', spoon:'壓下去會彈，用力才破', shape:'sphere', color:C.alginate,
+        r:{hard:4, elastic:3, brittle:3, clear:4, heat:5}, pos:76 } },
   ]},
   { id:3, name:'Zone 3', sub:'增稠與乳化（不凝膠）', color:'#3a6a88', systems:[
     { id:'cmc', short:'CMC', title:'CMC 羧甲基纖維素', app:'酸性乳飲、果汁、冰品', level:'single', dia:<DiaCMC/>,
@@ -1181,11 +1396,25 @@ const ZONES = [
         r:{hard:0, elastic:1, brittle:0, clear:5, heat:3}, pos:6 } },
     { id:'arabic', short:'阿拉伯膠', title:'阿拉伯膠', app:'飲料香精乳化、糖衣、軟糖', level:'single', dia:<DiaArabic/>,
       arrow:'溶於水 / 包覆油滴', ions:[],
-      mech:'蛋白質部分抓住油滴表面，外圍的醣球向水中撐開，讓油滴彼此碰不在一起，所以是很好的乳化劑。分子是緊密的球，就算濃度很高也不太黏。',
+      mech:'蛋白質部分抓住油滴表面，外圍的醣球向水中撐開，讓油滴彼此碰不在一起，所以是很好的乳化劑。分子很緊密，就算濃度很高也不太黏。',
       cond:'冷水可溶；可做到很高濃度；耐酸',
       lit:['Randall R.C., Phillips G.O., Williams P.A. (1989) Food Hydrocolloids 3:65'],
       m:{ label:'幾乎不黏、乳化', icon:'soda', like:'檸檬汽水的香精乳化液', spoon:'跟水差不多，但油不會浮上來', shape:'fluid', color:'#D9C48F',
         r:{hard:0, elastic:0, brittle:0, clear:4, heat:5}, pos:2 } },
+    { id:'pga', short:'PGA', title:'PGA 海藻酸丙二醇酯', app:'酸性飲料、啤酒泡沫、果汁', level:'single', dia:<DiaPGA/>,
+      arrow:'溶於水 → 加酸也穩定', ions:[],
+      mech:'海藻酸的大部分羧基接上丙二醇酯，負電變少，所以加酸不容易析出，也不太受鈣影響。可以增稠、讓果肉懸浮，並穩定啤酒泡沫。',
+      cond:'pH 3–4 室溫穩定；低於 2 或高於 6 黏度很快下降；台灣用量上限 10 g/kg',
+      lit:['McHugh D.J. (1987) FAO Fisheries Technical Paper 288, Ch.2 Alginates', 'EFSA ANS Panel (2018) EFSA Journal 16(7):5371 — 安全評估'],
+      m:{ label:'滑順、耐酸', icon:'drink', iconC:'#E3E9A8', like:'含果肉的酸性果汁', spoon:'像稍稠的果汁，順順流下', shape:'fluid', color:C.pga,
+        r:{hard:0, elastic:1, brittle:0, clear:4, heat:3}, pos:8 } },
+    { id:'citrus', short:'柑橘纖維', title:'柑橘纖維', app:'醬料、肉品、烘焙餡料', level:'single', dia:<DiaCitrus/>,
+      arrow:'加水 → 均質打開', ions:[],
+      mech:'柑橘纖維不會溶解。高壓均質把一束束纖維打散，微纖維互相勾成網子，把水卡在空隙裡。它有「屈服應力」：靜置時撐得住，用力攪拌就會流動。',
+      cond:'需要足夠剪切力；不需離子、糖或酸；品牌間成分與吸水力差很多，不能直接等量替換',
+      lit:['Serial M.R. et al. (2021) Food Structure 30:100237', 'Van Buggenhout S. et al. Influence of high-pressure homogenization on functional properties of orange pulp'],
+      m:{ label:'濃稠、站得住', icon:'sauce', iconC:'#FFC46B', like:'番茄醬、抹醬', spoon:'挖起來有形，攪拌就變稀', shape:'jam', color:C.citrus,
+        r:{hard:1, elastic:1, brittle:0, clear:0, heat:4}, pos:16 } },
   ]},
   { id:4, name:'Zone 4', sub:'動物明膠對照', color:'#3050A0', systems:[
     { id:'gelatin', short:'明膠', title:'動物明膠 240 / 160 Bloom', app:'軟糖、慕斯、奶酪', level:'single', dia:<DiaGelatin/>,
@@ -1235,10 +1464,26 @@ const LIMITS = [
 function Pill({children, c, bg}) {
   return <span style={{fontSize:11, fontWeight:700, color:c, background:bg, borderRadius:20, padding:'3px 10px', whiteSpace:'nowrap'}}>{children}</span>;
 }
+const NEW_IDS = ['agar', 'alginate', 'pga', 'citrus', 'mesona'];
+function GumIndex() {
+  return (
+    <div style={{display:'flex', flexWrap:'wrap', gap:8, marginBottom:18, alignItems:'center'}}>
+      <div style={{fontSize:13, fontWeight:800, color:C.ink, width:'100%'}}>👇 點名稱直接跳到那張卡片（共 {ZONE0.length} 種）</div>
+      {ZONE0.map(g => (
+        <button key={g.id} onClick={() => document.getElementById('gum-' + g.id).scrollIntoView({behavior:'smooth', block:'start'})}
+          style={{border:`1px solid ${NEW_IDS.includes(g.id) ? C.blue : C.line}`, background:'#fff', borderRadius:18, padding:'7px 12px', fontSize:13,
+            fontWeight:600, color:C.ink, cursor:'pointer', fontFamily:'inherit', display:'flex', alignItems:'center', gap:6}}>
+          <span style={{width:10, height:10, borderRadius:'50%', background:g.color, border:`1.5px solid ${g.border}`}}/>{g.name}
+          {NEW_IDS.includes(g.id) && <span style={{fontSize:10, fontWeight:800, color:C.blue}}>新</span>}
+        </button>
+      ))}
+    </div>
+  );
+}
 function Zone0Card({g, mode}) {
   const [open, setOpen] = useState(false);
   return (
-    <div style={{background:'#fff', borderRadius:18, border:`1px solid ${C.line}`, overflow:'hidden'}}>
+    <div id={'gum-' + g.id} style={{scrollMarginTop:80, background:'#fff', borderRadius:18, border:`1px solid ${C.line}`, overflow:'hidden'}}>
       <div style={{padding:'14px 16px 6px', display:'flex', alignItems:'center', gap:10}}>
         <div style={{width:12, height:12, borderRadius:'50%', background:g.color, border:`2px solid ${g.border}`}}/>
         <div>
@@ -1300,6 +1545,11 @@ const REF_URL = [
   ['Mooney D.J. (2012)', 'https://doi.org/10.1016/j.progpolymsci.2011.06.003'],
   ['16(7):5371', 'https://doi.org/10.2903/j.efsa.2018.5371'],
   ['30:100237', 'https://doi.org/10.1016/j.foostr.2021.100237'],
+  ['A DSC study on', 'https://agris.fao.org/search/en/records/65dfd6620f3e94b9e5dc9d9b'],
+  ['Cereal Chemistry 79:58', 'https://cerealsgrains.org/publications/cc/2002/January/Pages/79_1_58.aspx'],
+  ['Dynamic rheology of structural', 'https://agris.fao.org/search/en/records/65dfc5c063b8185d9caec32a'],
+  ['fresh or dried Mesona', 'https://doaj.org/article/934e06c1a29c4905965cb5db3e781bcc'],
+  ['仙草萃取加鹼比較', 'https://core.ac.uk/works/85788871'],
   ['Van Buggenhout', 'https://lirias.kuleuven.be/retrieve/320998'],
 ];
 function Ref({t}) {
@@ -1342,7 +1592,7 @@ function RegPanel() {
         <div className="swipe-hint">← 左右滑動看完整表格 →</div>
         <div style={{fontSize:12, color:C.sub, lineHeight:1.8, marginTop:10}}>
           台灣欄依「食品添加物使用範圍及限量暨規格標準」第（十二）類粘稠劑，查核版本為 2023-08-10。「未列」只代表不在這一類，不等於禁用；洋菜、阿拉伯膠、蒟蒻請另查食品原料或規格規定。<br/>
-          柑橘纖維、動物明膠不在此表，請依食品原料規定確認。<br/>
+          柑橘纖維、仙草膠、動物明膠不在此表，請依食品原料規定確認。<br/>
           <Src links={[['台灣限量表', REG_URL.twLimit], ['歐盟附錄 II（英國保留版）', REG_URL.eu], ['PGA 限量（EFSA）', REG_URL.efsaPga]]}/>
         </div>
       </div>
@@ -1484,7 +1734,9 @@ function Changelog() {
     '分子圖與協同機制改為動畫；說明分成小學生版 / 大學生版；口感圖示改為自繪可愛食物；豆花卡片新增 7 種做法比較',
   ];
   const dec = [
-    '新增 4 種膠體卡片：洋菜、海藻酸鈉、PGA、柑橘纖維',
+    '新增 5 種膠體卡片：洋菜、海藻酸鈉、PGA、柑橘纖維、仙草膠；Zone 1 新增「仙草凍：仙草膠 + 澱粉」',
+    'Zone 0 新增目錄按鈕；洋菜、海藻酸鈉 + Ca²⁺ 加入 Zone 2，PGA、柑橘纖維加入 Zone 3，都有動畫',
+    '重畫明膠與 9 張協同／凝膠動畫：鏈不再憑空出現，畫面上標示目前狀態；修正 HA 結蘭膠乙醯基數量（畫成甘油酸的一半）；「KGM 完全沒有側枝」改為「側枝很少」',
     '新增「法規」分頁：台灣、香港、歐盟的果凍噎嗆規定，以及各膠體用量規定',
     '更正文獻：Goycoolea 等 1995 協同篩選應為 Carbohydrate Polymers 28:351–358（原誤植 27:69）；該研究沒有測瓜爾膠，已從「三仙膠 + 瓜爾膠」移除',
     'ι + LBG：補上不同鹽類下的實驗結果；補齊 Lundin & Hermansson 1995 期刊資訊',
@@ -1545,6 +1797,7 @@ function App() {
       <div style={{maxWidth:1120, margin:'0 auto', padding:'24px 20px 10px'}}>
         {zid === 0 ? (
           <>
+            <GumIndex/>
             <Legend/>
             <div style={{display:'flex', justifyContent:'center', marginBottom:18}}>
               <div style={{display:'inline-flex', background:'#f2f2f7', borderRadius:22, padding:3}}>
