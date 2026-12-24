@@ -159,7 +159,7 @@ const SVGBox = ({vb='0 0 320 120', children, bg='#fbfbfd'}) => (
 );
 
 /* ═══════════════════════════════════════════════════════════
-   Zone 0：單一膠體的「可愛分子鏈」
+   分子結構：單一膠體的「可愛分子鏈」
    每張圖的寫實程度另在 realism 欄位說明
    ═══════════════════════════════════════════════════════════ */
 function ArtKGM() {
@@ -1083,7 +1083,7 @@ function MacroPanel({m}) {
 }
 
 /* ═══════════════════════════════════════════════════════════
-   Zone 0 資料（已依文獻修正，見頁尾「本次修訂」）
+   分子結構資料（已依文獻修正，見頁尾「本次修訂」）
    ═══════════════════════════════════════════════════════════ */
 const ZONE0 = [
   { id:'kgm', name:'KGM 蒟蒻膠', en:'Konjac Glucomannan', color:C.kgm, border:'#A07830', art:<ArtKGM/>,
@@ -1261,7 +1261,7 @@ const ZONE0 = [
 ];
 
 /* ═══════════════════════════════════════════════════════════
-   系統資料（Zone 1–4）
+   系統資料（各分頁）
    level: strong / medium / weak / none / single
    ═══════════════════════════════════════════════════════════ */
 const LEVEL = {
@@ -1273,8 +1273,8 @@ const LEVEL = {
   single: { t:'單一膠體', c:'#6e6e73', bg:'#f2f2f7' },
 };
 const ZONES = [
-  { id:0, name:'Zone 0', sub:'分子鏈長什麼樣', color:'#0071e3', systems:[] },
-  { id:1, name:'Zone 1', sub:'協同凝膠', color:'#1e8e3e', systems:[
+  { id:0, icon:'🧬', sub:'分子結構', color:'#0071e3', systems:[] },
+  { id:1, icon:'🤝', sub:'協同凝膠', color:'#1e8e3e', systems:[
     { id:'kgm-kappa', short:'KGM+κ', title:'KGM + κ-鹿角菜膠', app:'蒟蒻凍條、彈Q果凍', level:'strong', dia:<DiaKGMKappa/>,
       arrow:'加熱溶解 → 冷卻', ions:['K⁺'],
       mech:'κ 冷卻後形成螺旋並被 K⁺ 聚集；KGM 的光滑長段被認為會貼附在 κ 螺旋表面，把原本硬脆的網子變得更韌、更有彈性、離水減少。貼附的確切方式學界仍有爭論（另一派認為兩者主要是相分離），但「凝膠強度明顯高於單獨使用」是一致的實驗結果。',
@@ -1342,7 +1342,7 @@ const ZONES = [
       m:{ label:'濃稠、可倒', icon:'sauce', iconC:'#C9D98A', like:'沙拉醬、勾芡醬汁', spoon:'湯匙舀起會緩緩流下，不會成塊', shape:'fluid', color:'#C9D98A',
         r:{hard:0, elastic:1, brittle:0, clear:3, heat:4}, pos:10 } },
   ]},
-  { id:2, name:'Zone 2', sub:'單一膠體凝膠', color:'#c05010', systems:[
+  { id:2, icon:'🍮', sub:'單一凝膠', color:'#c05010', systems:[
     { id:'ha-gellan', short:'HA 結蘭膠', title:'HA 高醯基結蘭膠', app:'植物奶懸浮、奶酪、柔軟甜點', level:'single', dia:<DiaHAGellan/>,
       arrow:'加熱 → 冷卻（約 70–80°C 凝固）', ions:[],
       mech:'醯基像毛球一樣擋在螺旋外面，螺旋無法緊密聚集，只能形成鬆散、柔軟、有彈性的網子。凝固和融化溫度很接近（幾乎沒有熱遲滯）。',
@@ -1386,7 +1386,7 @@ const ZONES = [
       m:{ label:'薄膜有彈力、耐煮', icon:'gummy', iconC:'#8DBF7A', like:'爆珠外膜、人造魚卵', spoon:'壓下去會彈，用力才破', shape:'sphere', color:C.alginate,
         r:{hard:4, elastic:3, brittle:3, clear:4, heat:5}, pos:76 } },
   ]},
-  { id:3, name:'Zone 3', sub:'增稠與乳化（不凝膠）', color:'#3a6a88', systems:[
+  { id:3, icon:'🥤', sub:'增稠乳化', color:'#3a6a88', systems:[
     { id:'cmc', short:'CMC', title:'CMC 羧甲基纖維素', app:'酸性乳飲、果汁、冰品', level:'single', dia:<DiaCMC/>,
       arrow:'溶於水', ions:[],
       mech:'羧甲基的負電讓鏈互相排斥而伸展，在水裡佔很大空間，所以很會增稠；但鏈之間沒有可以扣住的接合點，不會凝膠。在酸性乳飲中還能吸附在蛋白質上防止沉澱。',
@@ -1416,7 +1416,7 @@ const ZONES = [
       m:{ label:'濃稠、站得住', icon:'sauce', iconC:'#FFC46B', like:'番茄醬、抹醬', spoon:'挖起來有形，攪拌就變稀', shape:'jam', color:C.citrus,
         r:{hard:1, elastic:1, brittle:0, clear:0, heat:4}, pos:16 } },
   ]},
-  { id:4, name:'Zone 4', sub:'動物明膠對照', color:'#3050A0', systems:[
+  { id:4, icon:'🐻', sub:'動物明膠', color:'#3050A0', systems:[
     { id:'gelatin', short:'明膠', title:'動物明膠 240 / 160 Bloom', app:'軟糖、慕斯、奶酪', level:'single', dia:<DiaGelatin/>,
       arrow:'冷藏', ions:[],
       mech:'熱水中明膠鏈是散開的；冷卻後鏈的某些片段重新纏成膠原蛋白式的三股螺旋，這些螺旋片段就是交聯點。Bloom 越高，交聯點越多，凝膠越硬越彈。因為約 30–35°C 就會融化，所以有「入口即化」的特色，這是植物膠很難完全模仿的。',
@@ -1425,7 +1425,7 @@ const ZONES = [
       m:{ label:'Q彈、入口即化', icon:'bear', iconC:'#F4A6B8', like:'小熊軟糖（240B）、奶酪（160B）', spoon:'彈性好；放在嘴裡會慢慢融化', shape:'cube', color:C.gel,
         r:{hard:3, elastic:5, brittle:1, clear:5, heat:1}, pos:58, warning:'體溫附近就融化' } },
   ]},
-  { id:5, name:'Zone 5', sub:'法規', color:'#c62828', systems:[] },
+  { id:5, icon:'⚖️', sub:'法規', color:'#c62828', systems:[] },
 ];
 const REG_DATE = '2026-12-23';
 const REG_URL = {
@@ -1483,7 +1483,7 @@ function GumIndex() {
 function Zone0Card({g, mode}) {
   const [open, setOpen] = useState(false);
   return (
-    <div id={'gum-' + g.id} style={{scrollMarginTop:80, background:'#fff', borderRadius:18, border:`1px solid ${C.line}`, overflow:'hidden'}}>
+    <div id={'gum-' + g.id} className="jump" style={{background:'#fff', borderRadius:18, border:`1px solid ${C.line}`, overflow:'hidden'}}>
       <div style={{padding:'14px 16px 6px', display:'flex', alignItems:'center', gap:10}}>
         <div style={{width:12, height:12, borderRadius:'50%', background:g.color, border:`2px solid ${g.border}`}}/>
         <div>
@@ -1622,7 +1622,7 @@ function SystemCard({s}) {
   const [open, setOpen] = useState(false);
   const lv = LEVEL[s.level];
   return (
-    <div style={{background:'#fff', borderRadius:20, border:`1px solid ${C.line}`, overflow:'hidden', marginBottom:20}}>
+    <div id={'sys-' + s.id} className="jump" style={{background:'#fff', borderRadius:20, border:`1px solid ${C.line}`, overflow:'hidden', marginBottom:20}}>
       <div style={{padding:'16px 20px', display:'flex', justifyContent:'space-between', alignItems:'center', gap:10, flexWrap:'wrap'}}>
         <div>
           <div style={{fontSize:18, fontWeight:800, color:C.ink}}>{s.title}</div>
@@ -1725,7 +1725,7 @@ function Changelog() {
     'KGM + κ：刪除「以 40–50° 斜角嵌入」（查無文獻依據）與「耐熱 > 80°C」；註明機制仍有爭論',
     'Iota + LBG：改為「協同很弱 / 幾乎沒有」並附文獻；重新定位為「豆花」配方說明',
     'CMC + 阿拉伯膠：不是公認的協同組合，拆成「增稠」與「乳化」兩個分工角色',
-    '原 Zone 3（果膠、Iota、流體混在一起）與原 Zone 5 重複的協同內容，全部整併到 Zone 1「協同凝膠」',
+    '原本果膠、Iota、流體混在一起的分頁，以及重複的協同內容，全部整併到「協同凝膠」',
     'HM 果膠文獻：原引用的 Grant 1973 是蛋盒模型（屬 LM 果膠），改為 Oakenfull & Scott 1984',
     '新增：瓜爾膠、κ + LBG、三仙膠 + LBG、三仙膠 + KGM、三仙膠 + 瓜爾膠、LM 果膠 + Ca²⁺',
     '阿拉伯膠：補充主要成分 AG（約 88%，扁平醣盤）與 AGP（約 10%）的差別；說明 AGP 的蛋白質是伸展的長胜肽鏈，不是球狀顆粒',
@@ -1734,8 +1734,10 @@ function Changelog() {
     '分子圖與協同機制改為動畫；說明分成小學生版 / 大學生版；口感圖示改為自繪可愛食物；豆花卡片新增 7 種做法比較',
   ];
   const dec = [
-    '新增 5 種膠體卡片：洋菜、海藻酸鈉、PGA、柑橘纖維、仙草膠；Zone 1 新增「仙草凍：仙草膠 + 澱粉」',
-    'Zone 0 新增目錄按鈕；洋菜、海藻酸鈉 + Ca²⁺ 加入 Zone 2，PGA、柑橘纖維加入 Zone 3，都有動畫',
+    '新增 5 種膠體卡片：洋菜、海藻酸鈉、PGA、柑橘纖維、仙草膠；「協同凝膠」新增「仙草凍：仙草膠 + 澱粉」',
+    '分頁改為立體方格按鈕，名稱更直覺',
+    '往下捲時，右下角固定顯示「膠體目錄」與「最上面」；切換分頁會回到該頁開頭',
+    '「分子結構」新增目錄按鈕；洋菜、海藻酸鈉 + Ca²⁺ 加入「單一凝膠」，PGA、柑橘纖維加入「增稠乳化」，都有動畫',
     '重畫明膠與 9 張協同／凝膠動畫：鏈不再憑空出現，畫面上標示目前狀態；修正 HA 結蘭膠乙醯基數量（畫成甘油酸的一半）；「KGM 完全沒有側枝」改為「側枝很少」',
     '新增「法規」分頁：台灣、香港、歐盟的果凍噎嗆規定，以及各膠體用量規定',
     '更正文獻：Goycoolea 等 1995 協同篩選應為 Carbohydrate Polymers 28:351–358（原誤植 27:69）；該研究沒有測瓜爾膠，已從「三仙膠 + 瓜爾膠」移除',
@@ -1753,6 +1755,45 @@ function Changelog() {
       {open && <div style={{fontSize:12, fontWeight:800, marginTop:10}}>2026-11</div>}
       {open && <ul style={{margin:'8px 0 0 18px', fontSize:12, lineHeight:1.8, color:C.ink}}>{items.map((t, i) => <li key={i}>{t}</li>)}</ul>}
     </div>
+  );
+}
+// 右下角固定按鈕：捲下去之後才出現，可回最上面，或直接跳到本頁其他膠體
+function FloatNav({zone}) {
+  const [show, setShow] = useState(false);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const onScroll = () => { const v = window.scrollY > 400; setShow(v); if (!v) setOpen(false); };
+    const onKey = e => { if (e.key === 'Escape') setOpen(false); };
+    onScroll();
+    window.addEventListener('scroll', onScroll, {passive:true});
+    window.addEventListener('keydown', onKey);
+    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('keydown', onKey); };
+  }, []);
+  useEffect(() => setOpen(false), [zone.id]);
+  if (!show) return null;
+  const items = zone.id === 0 ? ZONE0.map(g => ({id:'gum-' + g.id, n:g.name, c:g.color, b:g.border}))
+    : zone.systems.map(x => ({id:'sys-' + x.id, n:x.short, c:x.m.color, b:'rgba(0,0,0,.25)'}));
+  const btn = {border:'none', borderRadius:24, minHeight:46, padding:'0 18px', fontSize:15, fontWeight:700, cursor:'pointer', fontFamily:'inherit', boxShadow:'0 4px 16px rgba(0,0,0,.2)'};
+  return (
+    <>
+      {open && <div onClick={() => setOpen(false)} style={{position:'fixed', inset:0, zIndex:19}}/>}
+      <nav aria-label="快速跳轉" style={{position:'fixed', right:16, bottom:'calc(16px + env(safe-area-inset-bottom))', zIndex:20, display:'flex', flexDirection:'column', alignItems:'flex-end', gap:10}}>
+        {open && <div id="float-list" style={{background:'#fff', border:`1px solid ${C.line}`, borderRadius:18, boxShadow:'0 8px 30px rgba(0,0,0,.18)', padding:8,
+          width:'min(340px, calc(100vw - 32px))', maxHeight:'60vh', overflowY:'auto', display:'grid', gridTemplateColumns:'1fr 1fr', gap:2}}>
+          {items.map(x => (
+            <button key={x.id} onClick={() => { setOpen(false); document.getElementById(x.id).scrollIntoView({behavior:'smooth', block:'start'}); }}
+              style={{border:'none', background:'none', textAlign:'left', padding:'11px 8px', borderRadius:10, fontSize:14, fontWeight:600, color:C.ink, cursor:'pointer', fontFamily:'inherit', display:'flex', alignItems:'center', gap:8, lineHeight:1.3}}>
+              <span style={{width:11, height:11, flex:'none', borderRadius:'50%', background:x.c, border:`1.5px solid ${x.b}`}}/>{x.n}
+            </button>
+          ))}
+        </div>}
+        <div style={{display:'flex', gap:10}}>
+          {items.length > 1 && <button onClick={() => setOpen(o => !o)} aria-expanded={open} aria-controls="float-list"
+            style={{...btn, background:'#fff', color:C.blue, border:`1px solid ${C.line}`}}>{open ? '✕ 關閉' : '☰ 膠體目錄'}</button>}
+          <button onClick={() => { setOpen(false); window.scrollTo({top:0, behavior:'smooth'}); }} style={{...btn, background:C.blue, color:'#fff'}}>↑ 最上面</button>
+        </div>
+      </nav>
+    </>
   );
 }
 function App() {
@@ -1783,13 +1824,14 @@ function App() {
         <button onClick={() => setPlay(p => !p)} style={{marginTop:14, border:`1px solid ${C.line}`, background:'#fff', borderRadius:20,
           padding:'6px 16px', fontSize:13, color:C.blue, cursor:'pointer', fontFamily:'inherit'}}>{play ? '⏸ 暫停動畫' : '▶ 播放動畫'}</button>
       </div>
+      <div id="zone-top"/>
+      <FloatNav zone={zone}/>
       <div style={{position:'sticky', top:0, zIndex:10, background:'rgba(255,255,255,.92)', backdropFilter:'blur(12px)', borderBottom:`1px solid ${C.line}`}}>
-        <div style={{maxWidth:1120, margin:'0 auto', display:'flex', gap:4, padding:'0 16px', overflowX:'auto'}}>
+        <div className="cubes">
           {ZONES.map(z => (
-            <button key={z.id} onClick={() => setZid(z.id)} style={{padding:'12px 16px', border:'none', background:'none', cursor:'pointer',
-              borderBottom: zid === z.id ? `3px solid ${z.color}` : '3px solid transparent', fontFamily:'inherit',
-              color: zid === z.id ? C.ink : C.sub, fontWeight: zid === z.id ? 700 : 500, fontSize:14, whiteSpace:'nowrap'}}>
-              <span style={{fontSize:10, opacity:.7}}>{z.name}</span><br/>{z.sub}
+            <button key={z.id} className={'cube' + (zid === z.id ? ' on' : '')} aria-pressed={zid === z.id} style={{'--c':z.color}}
+              onClick={() => { setZid(z.id); const top = document.getElementById('zone-top').offsetTop; if (window.scrollY > top) window.scrollTo(0, top); }}>
+              <span className="cube-ic" aria-hidden="true">{z.icon}</span><span>{z.sub}</span>
             </button>
           ))}
         </div>
@@ -1823,7 +1865,7 @@ function App() {
         )}
         <Changelog/>
       </div>
-      <div style={{maxWidth:1120, margin:'0 auto', padding:'16px 20px 40px'}}>
+      <div style={{maxWidth:1120, margin:'0 auto', padding:'16px 20px 90px'}}>
         <Spectrum systems={all}/>
         <div style={{fontSize:11, color:'#a1a1a6', textAlign:'center', marginTop:18, lineHeight:1.7}}>
           分子圖為教學示意：保留糖的種類、比例、取代基與連結位置等關鍵特徵；鏈長、立體螺旋與分子大小皆已簡化（各膠體卡片另有說明）。

@@ -85,6 +85,26 @@ body {
 .paused * { animation-play-state: paused !important; }
 button:focus { outline: none; }
 button:focus-visible, a:focus-visible { outline: 2px solid #0071e3; outline-offset: 2px; }
+.cubes { max-width: 1120px; margin: 0 auto; padding: 12px 16px 18px; display: grid; grid-template-columns: repeat(6, minmax(0, 104px)); justify-content: center; gap: 16px; }
+.cube { height: 88px; border: 0; border-radius: 18px; cursor: pointer; font-family: inherit; font-weight: 700; font-size: 14px; line-height: 1.2; color: #1d1d1f;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; padding: 0;
+  background: linear-gradient(180deg, #ffffff 0%, #eef0f4 100%);
+  box-shadow: inset 0 2px 0 #fff, inset 0 0 0 1px rgba(0,0,0,.06), 0 6px 0 #cdd1d9, 0 10px 16px rgba(0,0,0,.12);
+  transition: transform .12s ease, box-shadow .12s ease; -webkit-tap-highlight-color: transparent; }
+.cube-ic { font-size: 30px; line-height: 1; }
+.cube:hover { transform: translateY(-2px); box-shadow: inset 0 2px 0 #fff, inset 0 0 0 1px rgba(0,0,0,.06), 0 8px 0 #cdd1d9, 0 14px 20px rgba(0,0,0,.14); }
+.cube.on, .cube:active { transform: translateY(4px); }
+.cube:active { box-shadow: inset 0 0 0 1px rgba(0,0,0,.06), 0 2px 0 #cdd1d9; }
+.cube.on { color: #fff; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 86%, #fff) 0%, var(--c) 100%); background-color: var(--c);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.35), 0 2px 0 color-mix(in srgb, var(--c) 65%, #000), 0 5px 10px rgba(0,0,0,.18); }
+.jump { scroll-margin-top: 132px; }
+@media (max-width: 720px) {
+  .cubes { gap: 7px; padding: 9px 9px 14px; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .cube { height: 62px; border-radius: 13px; font-size: 12px; gap: 5px; }
+  .cube-ic { font-size: 22px; }
+  .jump { scroll-margin-top: 98px; }
+}
+@media (prefers-reduced-motion: reduce) { .cube { transition: none; } }
 .swipe { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 14px; }
 .swipe-hint { display: none; font-size: 11px; color: #6e6e73; text-align: center; padding-top: 4px; }
 @media (max-width: 720px) {

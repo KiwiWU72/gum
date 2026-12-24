@@ -85,6 +85,26 @@ body {
 .paused * { animation-play-state: paused !important; }
 button:focus { outline: none; }
 button:focus-visible, a:focus-visible { outline: 2px solid #0071e3; outline-offset: 2px; }
+.cubes { max-width: 1120px; margin: 0 auto; padding: 12px 16px 18px; display: grid; grid-template-columns: repeat(6, minmax(0, 104px)); justify-content: center; gap: 16px; }
+.cube { height: 88px; border: 0; border-radius: 18px; cursor: pointer; font-family: inherit; font-weight: 700; font-size: 14px; line-height: 1.2; color: #1d1d1f;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; padding: 0;
+  background: linear-gradient(180deg, #ffffff 0%, #eef0f4 100%);
+  box-shadow: inset 0 2px 0 #fff, inset 0 0 0 1px rgba(0,0,0,.06), 0 6px 0 #cdd1d9, 0 10px 16px rgba(0,0,0,.12);
+  transition: transform .12s ease, box-shadow .12s ease; -webkit-tap-highlight-color: transparent; }
+.cube-ic { font-size: 30px; line-height: 1; }
+.cube:hover { transform: translateY(-2px); box-shadow: inset 0 2px 0 #fff, inset 0 0 0 1px rgba(0,0,0,.06), 0 8px 0 #cdd1d9, 0 14px 20px rgba(0,0,0,.14); }
+.cube.on, .cube:active { transform: translateY(4px); }
+.cube:active { box-shadow: inset 0 0 0 1px rgba(0,0,0,.06), 0 2px 0 #cdd1d9; }
+.cube.on { color: #fff; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 86%, #fff) 0%, var(--c) 100%); background-color: var(--c);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.35), 0 2px 0 color-mix(in srgb, var(--c) 65%, #000), 0 5px 10px rgba(0,0,0,.18); }
+.jump { scroll-margin-top: 132px; }
+@media (max-width: 720px) {
+  .cubes { gap: 7px; padding: 9px 9px 14px; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .cube { height: 62px; border-radius: 13px; font-size: 12px; gap: 5px; }
+  .cube-ic { font-size: 22px; }
+  .jump { scroll-margin-top: 98px; }
+}
+@media (prefers-reduced-motion: reduce) { .cube { transition: none; } }
 .swipe { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 14px; }
 .swipe-hint { display: none; font-size: 11px; color: #6e6e73; text-align: center; padding-top: 4px; }
 @media (max-width: 720px) {
@@ -528,7 +548,7 @@ const SVGBox = ({
 }, "← 左右滑動看完整圖 →"));
 
 /* ═══════════════════════════════════════════════════════════
-   Zone 0：單一膠體的「可愛分子鏈」
+   分子結構：單一膠體的「可愛分子鏈」
    每張圖的寫實程度另在 realism 欄位說明
    ═══════════════════════════════════════════════════════════ */
 function ArtKGM() {
@@ -3468,7 +3488,7 @@ function MacroPanel({
 }
 
 /* ═══════════════════════════════════════════════════════════
-   Zone 0 資料（已依文獻修正，見頁尾「本次修訂」）
+   分子結構資料（已依文獻修正，見頁尾「本次修訂」）
    ═══════════════════════════════════════════════════════════ */
 const ZONE0 = [{
   id: 'kgm',
@@ -3848,7 +3868,7 @@ const ZONE0 = [{
 }];
 
 /* ═══════════════════════════════════════════════════════════
-   系統資料（Zone 1–4）
+   系統資料（各分頁）
    level: strong / medium / weak / none / single
    ═══════════════════════════════════════════════════════════ */
 const LEVEL = {
@@ -3885,13 +3905,13 @@ const LEVEL = {
 };
 const ZONES = [{
   id: 0,
-  name: 'Zone 0',
-  sub: '分子鏈長什麼樣',
+  icon: '🧬',
+  sub: '分子結構',
   color: '#0071e3',
   systems: []
 }, {
   id: 1,
-  name: 'Zone 1',
+  icon: '🤝',
   sub: '協同凝膠',
   color: '#1e8e3e',
   systems: [{
@@ -4129,8 +4149,8 @@ const ZONES = [{
   }]
 }, {
   id: 2,
-  name: 'Zone 2',
-  sub: '單一膠體凝膠',
+  icon: '🍮',
+  sub: '單一凝膠',
   color: '#c05010',
   systems: [{
     id: 'ha-gellan',
@@ -4307,8 +4327,8 @@ const ZONES = [{
   }]
 }, {
   id: 3,
-  name: 'Zone 3',
-  sub: '增稠與乳化（不凝膠）',
+  icon: '🥤',
+  sub: '增稠乳化',
   color: '#3a6a88',
   systems: [{
     id: 'cmc',
@@ -4428,8 +4448,8 @@ const ZONES = [{
   }]
 }, {
   id: 4,
-  name: 'Zone 4',
-  sub: '動物明膠對照',
+  icon: '🐻',
+  sub: '動物明膠',
   color: '#3050A0',
   systems: [{
     id: 'gelatin',
@@ -4464,7 +4484,7 @@ const ZONES = [{
   }]
 }, {
   id: 5,
-  name: 'Zone 5',
+  icon: '⚖️',
   sub: '法規',
   color: '#c62828',
   systems: []
@@ -4564,8 +4584,8 @@ function Zone0Card({
   const [open, setOpen] = useState(false);
   return /*#__PURE__*/React.createElement("div", {
     id: 'gum-' + g.id,
+    className: "jump",
     style: {
-      scrollMarginTop: 80,
       background: '#fff',
       borderRadius: 18,
       border: `1px solid ${C.line}`,
@@ -4946,6 +4966,8 @@ function SystemCard({
   const [open, setOpen] = useState(false);
   const lv = LEVEL[s.level];
   return /*#__PURE__*/React.createElement("div", {
+    id: 'sys-' + s.id,
+    className: "jump",
     style: {
       background: '#fff',
       borderRadius: 20,
@@ -5258,8 +5280,8 @@ function Spectrum({
   }, "← 左右滑動看完整圖 →"));
 }
 function Changelog() {
-  const items = ['KGM：分支改為 C-3 位 β-1,3 少量分支（原寫 α-1,6 葡萄糖側枝）；乙醯基改為每 9–19 個糖 1 個；Man：Glc 改為 ≈ 1.6：1', 'κ-鹿角菜膠：硫酸根改為「每雙糖 1 個（約 25% 重量）」（原寫 DS ≈ 0.25/sugar）', 'HA 結蘭膠：醯基數量改為「每單元 1 個甘油酸 + 每 2 單元 1 個乙醯基」（原本寫反）；「耐熱 > 80°C」改為約 70–80°C 凝固 / 融化', 'LA 結蘭膠：分子量改為約 200–500 kDa；說明「蛋盒模型」原本是描述果膠 / 海藻酸，結蘭膠是螺旋聚集；刪除「每 2 糖單元一個交聯點」', 'CMC：分子量改為 90–700 kDa；刪除「高 DS 黏度更低」（黏度主要由分子量決定）', 'LBG：分子量改為約 300 kDa 以上（原 50–3,000 kDa 範圍過寬）', '明膠：三股螺旋改為「每條鏈左旋、三條纏成右旋超螺旋」；凝固 / 融化溫度改為約 30–35°C', 'KGM + κ：刪除「以 40–50° 斜角嵌入」（查無文獻依據）與「耐熱 > 80°C」；註明機制仍有爭論', 'Iota + LBG：改為「協同很弱 / 幾乎沒有」並附文獻；重新定位為「豆花」配方說明', 'CMC + 阿拉伯膠：不是公認的協同組合，拆成「增稠」與「乳化」兩個分工角色', '原 Zone 3（果膠、Iota、流體混在一起）與原 Zone 5 重複的協同內容，全部整併到 Zone 1「協同凝膠」', 'HM 果膠文獻：原引用的 Grant 1973 是蛋盒模型（屬 LM 果膠），改為 Oakenfull & Scott 1984', '新增：瓜爾膠、κ + LBG、三仙膠 + LBG、三仙膠 + KGM、三仙膠 + 瓜爾膠、LM 果膠 + Ca²⁺', '阿拉伯膠：補充主要成分 AG（約 88%，扁平醣盤）與 AGP（約 10%）的差別；說明 AGP 的蛋白質是伸展的長胜肽鏈，不是球狀顆粒', 'κ + LBG、果凍的示意圖改成「只有 κ vs. 加了 LBG」對照動畫，直接看到 LBG 如何讓凝膠變軟、冷藏不出水', '每種膠體新增「食品應用優點 / 缺點」', '分子圖與協同機制改為動畫；說明分成小學生版 / 大學生版；口感圖示改為自繪可愛食物；豆花卡片新增 7 種做法比較'];
-  const dec = ['新增 5 種膠體卡片：洋菜、海藻酸鈉、PGA、柑橘纖維、仙草膠；Zone 1 新增「仙草凍：仙草膠 + 澱粉」', 'Zone 0 新增目錄按鈕；洋菜、海藻酸鈉 + Ca²⁺ 加入 Zone 2，PGA、柑橘纖維加入 Zone 3，都有動畫', '重畫明膠與 9 張協同／凝膠動畫：鏈不再憑空出現，畫面上標示目前狀態；修正 HA 結蘭膠乙醯基數量（畫成甘油酸的一半）；「KGM 完全沒有側枝」改為「側枝很少」', '新增「法規」分頁：台灣、香港、歐盟的果凍噎嗆規定，以及各膠體用量規定', '更正文獻：Goycoolea 等 1995 協同篩選應為 Carbohydrate Polymers 28:351–358（原誤植 27:69）；該研究沒有測瓜爾膠，已從「三仙膠 + 瓜爾膠」移除', 'ι + LBG：補上不同鹽類下的實驗結果；補齊 Lundin & Hermansson 1995 期刊資訊', 'LBG + 洋菜：改為「看海藻來源」，不再一律寫成協同', '每筆文獻加上原文或搜尋連結；手機上分子圖放大並可左右滑動；修正口感光譜文字重疊；網頁改為預先編譯，開啟較快'];
+  const items = ['KGM：分支改為 C-3 位 β-1,3 少量分支（原寫 α-1,6 葡萄糖側枝）；乙醯基改為每 9–19 個糖 1 個；Man：Glc 改為 ≈ 1.6：1', 'κ-鹿角菜膠：硫酸根改為「每雙糖 1 個（約 25% 重量）」（原寫 DS ≈ 0.25/sugar）', 'HA 結蘭膠：醯基數量改為「每單元 1 個甘油酸 + 每 2 單元 1 個乙醯基」（原本寫反）；「耐熱 > 80°C」改為約 70–80°C 凝固 / 融化', 'LA 結蘭膠：分子量改為約 200–500 kDa；說明「蛋盒模型」原本是描述果膠 / 海藻酸，結蘭膠是螺旋聚集；刪除「每 2 糖單元一個交聯點」', 'CMC：分子量改為 90–700 kDa；刪除「高 DS 黏度更低」（黏度主要由分子量決定）', 'LBG：分子量改為約 300 kDa 以上（原 50–3,000 kDa 範圍過寬）', '明膠：三股螺旋改為「每條鏈左旋、三條纏成右旋超螺旋」；凝固 / 融化溫度改為約 30–35°C', 'KGM + κ：刪除「以 40–50° 斜角嵌入」（查無文獻依據）與「耐熱 > 80°C」；註明機制仍有爭論', 'Iota + LBG：改為「協同很弱 / 幾乎沒有」並附文獻；重新定位為「豆花」配方說明', 'CMC + 阿拉伯膠：不是公認的協同組合，拆成「增稠」與「乳化」兩個分工角色', '原本果膠、Iota、流體混在一起的分頁，以及重複的協同內容，全部整併到「協同凝膠」', 'HM 果膠文獻：原引用的 Grant 1973 是蛋盒模型（屬 LM 果膠），改為 Oakenfull & Scott 1984', '新增：瓜爾膠、κ + LBG、三仙膠 + LBG、三仙膠 + KGM、三仙膠 + 瓜爾膠、LM 果膠 + Ca²⁺', '阿拉伯膠：補充主要成分 AG（約 88%，扁平醣盤）與 AGP（約 10%）的差別；說明 AGP 的蛋白質是伸展的長胜肽鏈，不是球狀顆粒', 'κ + LBG、果凍的示意圖改成「只有 κ vs. 加了 LBG」對照動畫，直接看到 LBG 如何讓凝膠變軟、冷藏不出水', '每種膠體新增「食品應用優點 / 缺點」', '分子圖與協同機制改為動畫；說明分成小學生版 / 大學生版；口感圖示改為自繪可愛食物；豆花卡片新增 7 種做法比較'];
+  const dec = ['新增 5 種膠體卡片：洋菜、海藻酸鈉、PGA、柑橘纖維、仙草膠；「協同凝膠」新增「仙草凍：仙草膠 + 澱粉」', '分頁改為立體方格按鈕，名稱更直覺', '往下捲時，右下角固定顯示「膠體目錄」與「最上面」；切換分頁會回到該頁開頭', '「分子結構」新增目錄按鈕；洋菜、海藻酸鈉 + Ca²⁺ 加入「單一凝膠」，PGA、柑橘纖維加入「增稠乳化」，都有動畫', '重畫明膠與 9 張協同／凝膠動畫：鏈不再憑空出現，畫面上標示目前狀態；修正 HA 結蘭膠乙醯基數量（畫成甘油酸的一半）；「KGM 完全沒有側枝」改為「側枝很少」', '新增「法規」分頁：台灣、香港、歐盟的果凍噎嗆規定，以及各膠體用量規定', '更正文獻：Goycoolea 等 1995 協同篩選應為 Carbohydrate Polymers 28:351–358（原誤植 27:69）；該研究沒有測瓜爾膠，已從「三仙膠 + 瓜爾膠」移除', 'ι + LBG：補上不同鹽類下的實驗結果；補齊 Lundin & Hermansson 1995 期刊資訊', 'LBG + 洋菜：改為「看海藻來源」，不再一律寫成協同', '每筆文獻加上原文或搜尋連結；手機上分子圖放大並可左右滑動；修正口感光譜文字重疊；網頁改為預先編譯，開啟較快'];
   const [open, setOpen] = useState(false);
   return /*#__PURE__*/React.createElement("div", {
     style: {
@@ -5310,6 +5332,153 @@ function Changelog() {
   }, items.map((t, i) => /*#__PURE__*/React.createElement("li", {
     key: i
   }, t))));
+}
+// 右下角固定按鈕：捲下去之後才出現，可回最上面，或直接跳到本頁其他膠體
+function FloatNav({
+  zone
+}) {
+  const [show, setShow] = useState(false);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const onScroll = () => {
+      const v = window.scrollY > 400;
+      setShow(v);
+      if (!v) setOpen(false);
+    };
+    const onKey = e => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, {
+      passive: true
+    });
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, []);
+  useEffect(() => setOpen(false), [zone.id]);
+  if (!show) return null;
+  const items = zone.id === 0 ? ZONE0.map(g => ({
+    id: 'gum-' + g.id,
+    n: g.name,
+    c: g.color,
+    b: g.border
+  })) : zone.systems.map(x => ({
+    id: 'sys-' + x.id,
+    n: x.short,
+    c: x.m.color,
+    b: 'rgba(0,0,0,.25)'
+  }));
+  const btn = {
+    border: 'none',
+    borderRadius: 24,
+    minHeight: 46,
+    padding: '0 18px',
+    fontSize: 15,
+    fontWeight: 700,
+    cursor: 'pointer',
+    fontFamily: 'inherit',
+    boxShadow: '0 4px 16px rgba(0,0,0,.2)'
+  };
+  return /*#__PURE__*/React.createElement(React.Fragment, null, open && /*#__PURE__*/React.createElement("div", {
+    onClick: () => setOpen(false),
+    style: {
+      position: 'fixed',
+      inset: 0,
+      zIndex: 19
+    }
+  }), /*#__PURE__*/React.createElement("nav", {
+    "aria-label": "快速跳轉",
+    style: {
+      position: 'fixed',
+      right: 16,
+      bottom: 'calc(16px + env(safe-area-inset-bottom))',
+      zIndex: 20,
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'flex-end',
+      gap: 10
+    }
+  }, open && /*#__PURE__*/React.createElement("div", {
+    id: "float-list",
+    style: {
+      background: '#fff',
+      border: `1px solid ${C.line}`,
+      borderRadius: 18,
+      boxShadow: '0 8px 30px rgba(0,0,0,.18)',
+      padding: 8,
+      width: 'min(340px, calc(100vw - 32px))',
+      maxHeight: '60vh',
+      overflowY: 'auto',
+      display: 'grid',
+      gridTemplateColumns: '1fr 1fr',
+      gap: 2
+    }
+  }, items.map(x => /*#__PURE__*/React.createElement("button", {
+    key: x.id,
+    onClick: () => {
+      setOpen(false);
+      document.getElementById(x.id).scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
+    },
+    style: {
+      border: 'none',
+      background: 'none',
+      textAlign: 'left',
+      padding: '11px 8px',
+      borderRadius: 10,
+      fontSize: 14,
+      fontWeight: 600,
+      color: C.ink,
+      cursor: 'pointer',
+      fontFamily: 'inherit',
+      display: 'flex',
+      alignItems: 'center',
+      gap: 8,
+      lineHeight: 1.3
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      width: 11,
+      height: 11,
+      flex: 'none',
+      borderRadius: '50%',
+      background: x.c,
+      border: `1.5px solid ${x.b}`
+    }
+  }), x.n))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: 'flex',
+      gap: 10
+    }
+  }, items.length > 1 && /*#__PURE__*/React.createElement("button", {
+    onClick: () => setOpen(o => !o),
+    "aria-expanded": open,
+    "aria-controls": "float-list",
+    style: {
+      ...btn,
+      background: '#fff',
+      color: C.blue,
+      border: `1px solid ${C.line}`
+    }
+  }, open ? '✕ 關閉' : '☰ 膠體目錄'), /*#__PURE__*/React.createElement("button", {
+    onClick: () => {
+      setOpen(false);
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+      });
+    },
+    style: {
+      ...btn,
+      background: C.blue,
+      color: '#fff'
+    }
+  }, "↑ 最上面"))));
 }
 function App() {
   const [zid, setZid] = useState(0);
@@ -5381,6 +5550,10 @@ function App() {
       fontFamily: 'inherit'
     }
   }, play ? '⏸ 暫停動畫' : '▶ 播放動畫')), /*#__PURE__*/React.createElement("div", {
+    id: "zone-top"
+  }), /*#__PURE__*/React.createElement(FloatNav, {
+    zone: zone
+  }), /*#__PURE__*/React.createElement("div", {
     style: {
       position: 'sticky',
       top: 0,
@@ -5390,35 +5563,23 @@ function App() {
       borderBottom: `1px solid ${C.line}`
     }
   }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      maxWidth: 1120,
-      margin: '0 auto',
-      display: 'flex',
-      gap: 4,
-      padding: '0 16px',
-      overflowX: 'auto'
-    }
+    className: "cubes"
   }, ZONES.map(z => /*#__PURE__*/React.createElement("button", {
     key: z.id,
-    onClick: () => setZid(z.id),
+    className: 'cube' + (zid === z.id ? ' on' : ''),
+    "aria-pressed": zid === z.id,
     style: {
-      padding: '12px 16px',
-      border: 'none',
-      background: 'none',
-      cursor: 'pointer',
-      borderBottom: zid === z.id ? `3px solid ${z.color}` : '3px solid transparent',
-      fontFamily: 'inherit',
-      color: zid === z.id ? C.ink : C.sub,
-      fontWeight: zid === z.id ? 700 : 500,
-      fontSize: 14,
-      whiteSpace: 'nowrap'
+      '--c': z.color
+    },
+    onClick: () => {
+      setZid(z.id);
+      const top = document.getElementById('zone-top').offsetTop;
+      if (window.scrollY > top) window.scrollTo(0, top);
     }
   }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontSize: 10,
-      opacity: .7
-    }
-  }, z.name), /*#__PURE__*/React.createElement("br", null), z.sub)))), /*#__PURE__*/React.createElement("div", {
+    className: "cube-ic",
+    "aria-hidden": "true"
+  }, z.icon), /*#__PURE__*/React.createElement("span", null, z.sub))))), /*#__PURE__*/React.createElement("div", {
     style: {
       maxWidth: 1120,
       margin: '0 auto',
@@ -5489,7 +5650,7 @@ function App() {
     style: {
       maxWidth: 1120,
       margin: '0 auto',
-      padding: '16px 20px 40px'
+      padding: '16px 20px 90px'
     }
   }, /*#__PURE__*/React.createElement(Spectrum, {
     systems: all
