@@ -119,7 +119,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #0071e3; outline-offs
   .swipe-hint { display: block; }
 }
 /* ── 成品區 ── */
-.ptabs { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+.ptabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
 .ptabs button { display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 84px; padding: 12px 16px; border: 2px solid #e5e5ea; border-radius: 20px; background: #fff !important; color: #1d1d1f !important; font-family: inherit; text-align: left; cursor: pointer; }
 .ptabs button > span:first-child { font-size: 38px; line-height: 1; }
 .ptabs b { display: block; font-size: 20px; }
@@ -174,6 +174,35 @@ button:focus-visible, a:focus-visible { outline: 2px solid #0071e3; outline-offs
 .pc li { margin-bottom: 7px; line-height: 1.65; }
 .pc-f { padding: 11px 15px 13px; line-height: 1.65; }
 .pc-f > b { display: inline-block; margin-right: 8px; }
+.trial { margin-top: 12px; }
+.tr-ctl { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-bottom: 12px; }
+.tr-ctl > div { display: flex; align-items: center; gap: 7px; }
+.tr-ctl b { margin-right: 3px; }
+.tr-ctl button { border: 1.5px solid #d2d2d7; background: #fff !important; color: #1d1d1f !important; border-radius: 18px; padding: 7px 14px; font-size: 15px; font-weight: 600; font-family: inherit; cursor: pointer; }
+.tr-ctl button.on { background: #0071e3 !important; border-color: #0071e3; color: #fff !important; }
+.tr-list { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tr-list > div { border: 1.5px solid #e5e5ea; border-radius: 14px; padding: 13px 16px 14px; }
+.tr-list > div.star { border-color: #e0a100; background: #fffaf0 !important; }
+.tr-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: 8px; line-height: 1.5; }
+.tr-h b { font-size: 16px; }
+.tr-h span { font-size: 13px; font-weight: 700; color: #8a5a00 !important; }
+.tr-h span.use { color: #0071e3 !important; }
+.tr-bar { display: flex; gap: 2px; height: 16px; margin-bottom: 7px; }
+.tr-bar i { display: block; border-radius: 3px; }
+.tr-amt { display: flex; flex-wrap: wrap; gap: 3px 15px; font-size: 14px; }
+.tr-amt span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.tr-amt span > i { width: 11px; height: 11px; border-radius: 3px; }
+.tr-amt b { font-size: 16px; }
+.tr-amt .tt { color: #6e6e73 !important; }
+.tr-d { font-size: 14px; line-height: 1.65; margin-top: 6px; }
+.fx { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.fx > div { background: #f5f5f7 !important; border-radius: 14px; padding: 13px 16px 14px; }
+.fx-h { display: flex; gap: 11px; align-items: center; margin-bottom: 7px; }
+.fx-h > span { font-size: 27px; line-height: 1; }
+.fx-h b { font-size: 16px; line-height: 1.4; display: block; }
+.fx-h small { font-size: 13px; color: #6e6e73 !important; line-height: 1.5; display: block; }
+.fx i { font-style: normal; font-weight: 800; font-size: 14px; } .fx-a i { color: #c62828 !important; } .fx-b i { color: #1e6f43 !important; }
+.fx-a, .fx-b { display: block; margin-top: 3px; } .fx-a i, .fx-b i { margin-right: 8px; }
 .lgd { display: flex; gap: 16px; justify-content: center; font-size: 14px; margin: 12px 0 8px; }
 .lgd span { display: flex; align-items: center; gap: 6px; }
 .lgd i { width: 14px; height: 14px; border-radius: 4px; }
@@ -198,7 +227,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid #0071e3; outline-offs
 .lit a { color: #0071e3 !important; font-weight: 600; text-decoration: none; }
 .lit div { color: #6e6e73 !important; line-height: 1.6; }
 @media (max-width: 720px) {
-  .ptabs { gap: 9px; }
+  .ptabs { grid-template-columns: 1fr 1fr; gap: 9px; }
+  .tr-list, .fx { grid-template-columns: 1fr; }
+  .tr-ctl button { padding: 8px 13px; }
   .ptabs button { flex-direction: column; text-align: center; gap: 6px; padding: 12px 8px; }
   .ptabs button > span:first-child { font-size: 32px; }
   .ptabs b { font-size: 18px; } .ptabs small { font-size: 13px; }
@@ -5029,11 +5060,13 @@ function RegPanel() {
   }))));
 }
 /* ═══════════════════════════════════════════════════════════
-   成品區：爆爆珠、植物軟糖
-   build.js 會把這個檔案插進 app.jsx 的 PRODUCTS 標記處，
-   所以可以直接用 app.jsx 裡的 C、S、Bead、Mini、Label、useTime、mix、smooth…
-   要新增成品：在檔案最下面的 PRODUCTS 加一筆即可。
+   成品區：共用元件
+   build.js 會依檔名順序，把 src/products/ 裡的檔案接起來，
+   插進 app.jsx 的 PRODUCTS 標記處，所以可以直接用 app.jsx 裡的
+   C、S、Bead、Chain、Mini、Label、useTime、mix、smooth…
+   要新增成品：複製一個成品檔，改內容，最後 PRODUCTS.push({...}) 即可。
    ═══════════════════════════════════════════════════════════ */
+const PRODUCTS = [];
 const P_DATE = '2026-12-30';
 const VC = {
   low: '#8cc47c',
@@ -5221,12 +5254,28 @@ function GoBtn({
   }, children);
 }
 // 分子卡片 → 成品的連結
+const BTN = {
+  boba: '🫧 看成品：爆爆珠 →',
+  gummy: '🍬 看成品：植物軟糖 →',
+  jelly: '🍊 看成品：果汁果凍 →',
+  drink: '🧃 看成品：吸的凍飲 →'
+};
 const MADE = {
-  alginate: ['boba', '🫧 看成品：爆爆珠 →'],
-  'alginate-ca': ['boba', '🫧 看成品：爆爆珠 →'],
-  kappa: ['gummy', '🍬 看成品：植物軟糖 →'],
-  iota: ['gummy', '🍬 看成品：植物軟糖 →'],
-  agar: ['gummy', '🍬 看成品：植物軟糖 →']
+  alginate: 'boba',
+  'alginate-ca': 'boba',
+  kappa: 'gummy',
+  iota: 'gummy',
+  agar: 'gummy',
+  kgm: 'jelly',
+  lbg: 'jelly',
+  jelly: 'jelly',
+  'kappa-lbg': 'jelly',
+  'kgm-kappa': 'jelly',
+  xanthan: 'drink',
+  'ha-gellan': 'drink',
+  'la-gellan': 'drink',
+  'xanthan-lbg': 'drink',
+  'xanthan-kgm': 'drink'
 };
 function MadeBtn({
   id
@@ -5237,8 +5286,8 @@ function MadeBtn({
     }
   }, /*#__PURE__*/React.createElement(GoBtn, {
     z: 6,
-    pid: MADE[id][0]
-  }, MADE[id][1])) : null;
+    pid: MADE[id]
+  }, BTN[MADE[id]])) : null;
 }
 function Steps({
   items
@@ -5253,6 +5302,108 @@ function Steps({
     className: "st-i",
     "aria-hidden": "true"
   }, ic), /*#__PURE__*/React.createElement("b", null, h), /*#__PURE__*/React.createElement("div", null, d))));
+}
+const pick = (list, ks) => ks.split(' ').map(k => list.find(l => l.k === k)); // 跨成品共用文獻
+const fmtG = v => v >= 10 ? Math.round(v * 10) / 10 : Math.round(v * 100) / 100;
+// 比例長條＋每支膠的量；amt(v, sum) 回傳要顯示的字
+function GumBar({
+  gums,
+  p,
+  amt,
+  tail
+}) {
+  const sum = p.reduce((a, b) => a + b, 0);
+  return /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    className: "tr-bar"
+  }, p.map((v, i) => v > 0 && /*#__PURE__*/React.createElement("i", {
+    key: i,
+    style: {
+      flex: v,
+      background: gums[i].c
+    }
+  }))), /*#__PURE__*/React.createElement("div", {
+    className: "tr-amt"
+  }, p.map((v, i) => v > 0 && /*#__PURE__*/React.createElement("span", {
+    key: i
+  }, /*#__PURE__*/React.createElement("i", {
+    style: {
+      background: gums[i].c
+    }
+  }), gums[i].n, " ", /*#__PURE__*/React.createElement("b", null, amt(v, sum)))), tail && /*#__PURE__*/React.createElement("span", {
+    className: "tt"
+  }, tail)));
+}
+// 試作比例：選批量（和總膠量），自動換算每支膠要秤幾克。tot 寫在組別裡就用該組自己的總膠量
+function TrialBox({
+  gums,
+  groups,
+  totals,
+  def
+}) {
+  const [kg, setKg] = useState(1),
+    [tot, setTot] = useState(def);
+  return /*#__PURE__*/React.createElement("div", {
+    className: "trial"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "tr-ctl"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("b", null, "做多少"), [.5, 1, 5].map(v => /*#__PURE__*/React.createElement("button", {
+    key: v,
+    "aria-pressed": kg === v,
+    className: kg === v ? 'on' : '',
+    onClick: () => setKg(v)
+  }, v, " kg"))), totals && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("b", null, "總膠量"), totals.map(v => /*#__PURE__*/React.createElement("button", {
+    key: v,
+    "aria-pressed": tot === v,
+    className: tot === v ? 'on' : '',
+    onClick: () => setTot(v)
+  }, v, "%")))), /*#__PURE__*/React.createElement("div", {
+    className: "tr-list"
+  }, groups.map(g => {
+    const T = g.tot || tot,
+      G = kg * 10 * T;
+    return /*#__PURE__*/React.createElement("div", {
+      key: g.n,
+      className: g.star ? 'star' : ''
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "tr-h"
+    }, /*#__PURE__*/React.createElement("b", null, g.n), g.star && /*#__PURE__*/React.createElement("span", null, "⭐ ", g.star)), /*#__PURE__*/React.createElement(GumBar, {
+      gums: gums,
+      p: g.p,
+      amt: (v, sum) => fmtG(G * v / sum) + ' g',
+      tail: `合計 ${fmtG(G)} g（${T}%）`
+    }), /*#__PURE__*/React.createElement("div", {
+      className: "tr-d"
+    }, g.d, g.k && /*#__PURE__*/React.createElement(Cite, {
+      k: g.k
+    }), (!g.k || g.guess) && /*#__PURE__*/React.createElement(Guess, null)));
+  })));
+}
+function ProductPanel({
+  pid,
+  setPid
+}) {
+  const p = PRODUCTS.find(x => x.id === pid);
+  return /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    className: "ptabs"
+  }, PRODUCTS.map(x => /*#__PURE__*/React.createElement("button", {
+    key: x.id,
+    "aria-pressed": x.id === pid,
+    className: x.id === pid ? 'on' : '',
+    style: {
+      '--c': x.c
+    },
+    onClick: () => setPid(x.id)
+  }, /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, x.icon), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("b", null, x.name), /*#__PURE__*/React.createElement("small", null, x.sub))))), /*#__PURE__*/React.createElement("div", {
+    className: "chips"
+  }, p.jump.map(([id, n]) => /*#__PURE__*/React.createElement("button", {
+    key: id,
+    onClick: () => document.getElementById(id).scrollIntoView({
+      behavior: 'smooth',
+      block: 'start'
+    })
+  }, n))), p.el);
 }
 
 /* ═══════════════════ 爆爆珠 ═══════════════════ */
@@ -6212,6 +6363,15 @@ function BobaPanel() {
     id: "p-boba-lit"
   }));
 }
+PRODUCTS.push({
+  id: 'boba',
+  icon: '🫧',
+  name: '爆爆珠',
+  sub: '低中高黏度、優缺點',
+  c: C.alginate,
+  el: /*#__PURE__*/React.createElement(BobaPanel, null),
+  jump: [['p-boba-ans', '先看結論'], ['p-boba-make', '怎麼做的'], ['p-boba-visc', '低中高黏度'], ['p-boba-pros', '優點和缺點'], ['p-boba-spec', '黏度規格'], ['p-boba-market', '市售加了哪些膠'], ['p-boba-trial', '試作與狀況'], ['p-boba-lit', '資料來源']]
+});
 
 /* ═══════════════════ 植物軟糖 ═══════════════════ */
 const GUMMY_LIT = [{
@@ -6264,6 +6424,26 @@ const GUMMY_LIT = [{
   t: 'USP 35 藥典：Carrageenan（轉載頁）',
   u: 'https://www.drugfuture.com/Pharmacopoeia/USP35/data/v35300/usp35nf30s0_m13640.html',
   n: 'κ 與 ι 之間是連續的組成'
+}, {
+  k: 'moringa',
+  t: 'Gemilang 等 (2023) NRLS-BIO 2022 論文集',
+  u: 'https://doi.org/10.2991/978-94-6463-322-1_21',
+  n: '咀嚼軟糖：總膠量 2%，κ：ι＝1：0、1：1、2：1、3：1 的出水、崩解與口感'
+}, {
+  k: 'rg',
+  t: 'κ／ι 軟糖配方最佳化（ResearchGate 引用摘要）',
+  u: 'https://www.researchgate.net/figure/Chemical-structures-of-the-kappa-carrageenan-diad-k-and-the-iota-carrageenan-diad-i_fig1_389300653',
+  n: '最佳配方 κ 0.632%＋ι 0.368%。只讀到引用摘要，沒有讀到全文'
+}, {
+  k: 'vcap',
+  t: '美國專利 US 9,452,140（植物軟膠囊）',
+  u: 'https://patents.google.com/patent/US9452140B2/en',
+  n: 'ι 7.592%、κ 2.118%：ι 為 κ 的 3 倍以上'
+}, {
+  k: 'nestle',
+  t: '美國專利 US 6,183,801／歐洲專利 EP 0931463（水果凍）',
+  u: 'https://patents.google.com/patent/US6183801B1/en',
+  n: '鹿角菜膠、刺槐豆膠、結蘭膠的用量範圍與糖度'
 }, {
   k: 'gush',
   t: 'Gushers（美國）成分標示',
@@ -6472,6 +6652,48 @@ function SulfateDia() {
     fs: 12,
     c: "#b4501e",
     w: 700
+  }));
+}
+function SynBars() {
+  const D = [['1：0', 2.22, .11], ['3：1', 1.60, .16], ['2：1', 1.34, .19], ['1：1', .93, .11]];
+  return /*#__PURE__*/React.createElement(FitSVG, {
+    h: 146,
+    max: 460,
+    label: "κ 與 ι 比例和出水量：1比0 是 2.22%，3比1 是 1.60%，2比1 是 1.34%，1比1 是 0.93%"
+  }, D.map(([n, v, sd], i) => /*#__PURE__*/React.createElement("g", {
+    key: n
+  }, /*#__PURE__*/React.createElement("title", null, `κ：ι＝${n}：出水 ${v.toFixed(2)} ± ${sd}%`), /*#__PURE__*/React.createElement("text", {
+    x: 62,
+    y: 27 + i * 32,
+    fontSize: "13",
+    fontWeight: "700",
+    textAnchor: "end",
+    fill: C.ink
+  }, n), /*#__PURE__*/React.createElement("rect", {
+    x: 70,
+    y: 12 + i * 32,
+    width: v * 88,
+    height: 20,
+    rx: "4",
+    fill: i === 3 ? '#6f7fd6' : '#c3caf0'
+  }), /*#__PURE__*/React.createElement("text", {
+    x: 76 + v * 88,
+    y: 27 + i * 32,
+    fontSize: "13",
+    fontWeight: i === 3 ? 800 : 600,
+    fill: C.ink
+  }, v.toFixed(2), "%"))), /*#__PURE__*/React.createElement("line", {
+    x1: 70,
+    x2: 70,
+    y1: 8,
+    y2: 132,
+    stroke: "#c7c7cc"
+  }), /*#__PURE__*/React.createElement(Label, {
+    x: 306,
+    y: 140,
+    t: "κ：ι 比例　長條＝出水量",
+    fs: 11,
+    a: "end"
   }));
 }
 function HopperDia() {
@@ -6707,7 +6929,7 @@ function GummyPanel() {
     title: "🍬 植物軟糖用的是 κ、ι，還是洋菜？"
   }, /*#__PURE__*/React.createElement("div", {
     className: "hero"
-  }, "常見做法是 ", /*#__PURE__*/React.createElement("b", null, "κ＋ι 一起用"), "。", /*#__PURE__*/React.createElement("br", null), "想要像明膠那樣 Q 彈，關鍵在 ", /*#__PURE__*/React.createElement("b", null, "ι"), "。"), /*#__PURE__*/React.createElement("div", {
+  }, "常見做法是 ", /*#__PURE__*/React.createElement("b", null, "κ＋ι 一起用"), "，先從 ", /*#__PURE__*/React.createElement("b", null, "1：1"), " 試起。", /*#__PURE__*/React.createElement("br", null), "想要像明膠那樣 Q 彈，關鍵在 ", /*#__PURE__*/React.createElement("b", null, "ι"), "。"), /*#__PURE__*/React.createElement("div", {
     className: "ans"
   }, /*#__PURE__*/React.createElement("div", {
     style: {
@@ -6833,6 +7055,76 @@ function GummyPanel() {
   }), " 和標示 Vegan 的 SourMania", /*#__PURE__*/React.createElement(Cite, {
     k: "sour"
   }), "，都把", /*#__PURE__*/React.createElement("b", null, "修飾玉米澱粉、鹿角菜膠、洋菜"), "寫在同一份配方裡，而且鹿角菜膠和洋菜都在「2% 以下」那一組。所以實務上不一定是三選一。標示只寫鹿角菜膠，不會寫是 κ 還是 ι。")), /*#__PURE__*/React.createElement(Sect, {
+    id: "p-gummy-ratio",
+    title: "κ：ι 建議測試比例",
+    sub: "先做 1：1，再往兩邊各做一組。選好批量，直接照克數秤。"
+  }, /*#__PURE__*/React.createElement(TrialBox, {
+    gums: [{
+      n: 'κ',
+      c: GC.kappa
+    }, {
+      n: 'ι',
+      c: GC.iota
+    }],
+    totals: [1.5, 2, 2.5],
+    def: 2,
+    groups: [{
+      n: 'κ：ι＝1：1',
+      p: [1, 1],
+      star: '先做這組',
+      d: '研究中出水最少、有彈性',
+      k: 'moringa'
+    }, {
+      n: 'κ：ι＝2：1',
+      p: [2, 1],
+      d: '研究中彈性較少，出水也比 1：1 多',
+      k: 'moringa'
+    }, {
+      n: 'κ：ι＝1：2',
+      p: [1, 2],
+      d: '預期更軟、更彈'
+    }, {
+      n: 'κ：ι＝3：2',
+      p: [3, 2],
+      d: '接近另一篇研究的最佳點（約 1.7：1）',
+      k: 'rg'
+    }, {
+      n: 'κ：ι＝1：3',
+      p: [1, 3],
+      d: '預期最軟彈。植物軟膠囊專利的 ι 就是 κ 的 3 倍以上',
+      k: 'vcap'
+    }, {
+      n: '只用 κ（對照）',
+      p: [1, 0],
+      d: '看 κ 本身的硬度和出水',
+      k: 'moringa'
+    }]
+  }), /*#__PURE__*/React.createElement(Tip, null, /*#__PURE__*/React.createElement("b", null, "時間不夠就做三組："), "2：1、1：1、1：2，再放一顆明膠軟糖當對照。"), /*#__PURE__*/React.createElement("h3", null, "為什麼從 1：1 開始？"), /*#__PURE__*/React.createElement("div", {
+    className: "psub",
+    style: {
+      color: C.ink
+    }
+  }, "一篇咀嚼軟糖研究固定總膠量 2%，只改比例", /*#__PURE__*/React.createElement(Cite, {
+    k: "moringa"
+  }), "。ι 越多，出水越少："), /*#__PURE__*/React.createElement(SynBars, null), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 10
+    }
+  }, "1：1 出水 0.93%，不到只用 κ（2.22%）的一半，口感也有彈性。另一篇研究的最佳點是 κ 0.632%＋ι 0.368%，約 1.7：1", /*#__PURE__*/React.createElement(Cite, {
+    k: "rg"
+  }), "。兩篇都落在 ", /*#__PURE__*/React.createElement("b", null, "1：1 到 2：1"), " 之間。"), /*#__PURE__*/React.createElement(Tip, {
+    c: "#b45309",
+    bg: "#fff6e9"
+  }, "那篇研究的糖（蔗糖 30%＋甘露醇 10%）比一般軟糖低很多。", /*#__PURE__*/React.createElement("b", null, "比例可以參考，用量和凝固溫度要重新測。")), /*#__PURE__*/React.createElement("h3", null, "每組量什麼？"), /*#__PURE__*/React.createElement("div", null, "開始變稠的溫度、質構儀的硬度與彈性、放 30 天的出水量、成品 pH。明膠軟糖的彈性和內聚性大約都在 80–90%", /*#__PURE__*/React.createElement(Cite, {
+    k: "nu"
+  }), "，可以當作目標。"), /*#__PURE__*/React.createElement("div", {
+    className: "pnote",
+    style: {
+      fontSize: 14
+    }
+  }, "第二輪再調鹽。κ 靠鉀、ι 靠鈣", /*#__PURE__*/React.createElement(Cite, {
+    k: "fmc"
+  }), "，比例定了以後，一次只改一種。")), /*#__PURE__*/React.createElement(Sect, {
     id: "p-gummy-temp",
     title: "糖一多，鹿角菜膠會提早凝固",
     sub: "這是軟糖和果凍最大的差別之一。看溫度往下掉時，誰先凝固。"
@@ -6857,9 +7149,13 @@ function GummyPanel() {
       k: "fmc"
     })), /*#__PURE__*/React.createElement(React.Fragment, null, "κ＋ι 複配", /*#__PURE__*/React.createElement(Cite, {
       k: "tanis"
-    }), "，或軟糖專用等級", /*#__PURE__*/React.createElement(Guess, null))], ['糖的濃度', /*#__PURE__*/React.createElement(React.Fragment, null, "低，常見約 15–25 °Brix", /*#__PURE__*/React.createElement(Guess, null)), /*#__PURE__*/React.createElement(React.Fragment, null, "很高；100°C 澆注時，固形物最高約 76%", /*#__PURE__*/React.createElement(Cite, {
+    }), "，或軟糖專用等級", /*#__PURE__*/React.createElement(Guess, null))], ['糖的濃度', /*#__PURE__*/React.createElement(React.Fragment, null, "低；一件水果凍專利用 15–30%", /*#__PURE__*/React.createElement(Cite, {
+      k: "nestle"
+    })), /*#__PURE__*/React.createElement(React.Fragment, null, "很高；100°C 澆注時，固形物最高約 76%", /*#__PURE__*/React.createElement(Cite, {
       k: "tanis"
-    }))], ['用量', /*#__PURE__*/React.createElement(React.Fragment, null, "約 0.5–1%", /*#__PURE__*/React.createElement(Guess, null)), /*#__PURE__*/React.createElement(React.Fragment, null, "約 1.5–2.5%", /*#__PURE__*/React.createElement(Cite, {
+    }))], ['用量', /*#__PURE__*/React.createElement(React.Fragment, null, "鹿角菜膠 0.4–1%＋刺槐豆膠 0.1–0.5%", /*#__PURE__*/React.createElement(Cite, {
+      k: "nestle"
+    })), /*#__PURE__*/React.createElement(React.Fragment, null, "約 1.5–2.5%", /*#__PURE__*/React.createElement(Cite, {
       k: "tanis"
     }))], ['凝固溫度', /*#__PURE__*/React.createElement(React.Fragment, null, "約 40–50°C", /*#__PURE__*/React.createElement(Cite, {
       k: "tanis"
@@ -6877,7 +7173,7 @@ function GummyPanel() {
     bg: "#fff6e9"
   }, "拿果凍等級去做軟糖，要留意三件事：", /*#__PURE__*/React.createElement("b", null, "太早變稠、口感偏脆、放久出水"), "。")), /*#__PURE__*/React.createElement(Sect, {
     id: "p-gummy-make",
-    title: "製程順序與試作"
+    title: "製程順序"
   }, /*#__PURE__*/React.createElement(Steps, {
     items: [['🥄', '先乾拌', /*#__PURE__*/React.createElement(React.Fragment, null, "膠粉和部分糖拌勻，較不會結塊", /*#__PURE__*/React.createElement(Guess, null))], ['💧', '用水煮溶', /*#__PURE__*/React.createElement(React.Fragment, null, "用軟水；糖太多時膠會溶不開", /*#__PURE__*/React.createElement(Cite, {
       k: "fmc tanis"
@@ -6896,14 +7192,7 @@ function GummyPanel() {
     key: a
   }, /*#__PURE__*/React.createElement("b", null, a), /*#__PURE__*/React.createElement("span", null, b, /*#__PURE__*/React.createElement(Cite, {
     k: k
-  }))))), /*#__PURE__*/React.createElement("h3", null, "第一輪打樣建議"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 15,
-      lineHeight: 1.8
-    }
-  }, "總膠量先固定 2%（在 1.5–2.5% 的中間），只改比例，做五組：κ：ι＝10：0、7：3、5：5、3：7、0：10，再放一組明膠軟糖當對照。每組量四件事：開始變稠的溫度、質構儀的硬度與彈性、放 30 天的出水量、成品 pH。明膠軟糖的彈性和內聚性大約都在 80–90%", /*#__PURE__*/React.createElement(Cite, {
-    k: "nu"
-  }), "，可以當作目標。比例是建議的起點，不是文獻配方。")), /*#__PURE__*/React.createElement(Sect, {
+  })))))), /*#__PURE__*/React.createElement(Sect, {
     id: "p-gummy-id",
     title: "怎麼分辨別人用的是哪一種？"
   }, /*#__PURE__*/React.createElement("div", {
@@ -6967,52 +7256,815 @@ function GummyPanel() {
     id: "p-gummy-lit"
   }));
 }
-
-/* ═══════════════════ 成品清單與外框 ═══════════════════ */
-const PRODUCTS = [{
-  id: 'boba',
-  icon: '🫧',
-  name: '爆爆珠',
-  sub: '低中高黏度、優缺點',
-  c: C.alginate,
-  el: /*#__PURE__*/React.createElement(BobaPanel, null),
-  jump: [['p-boba-ans', '先看結論'], ['p-boba-make', '怎麼做的'], ['p-boba-visc', '低中高黏度'], ['p-boba-pros', '優點和缺點'], ['p-boba-spec', '黏度規格'], ['p-boba-market', '市售加了哪些膠'], ['p-boba-trial', '試作與狀況'], ['p-boba-lit', '資料來源']]
-}, {
+PRODUCTS.push({
   id: 'gummy',
   icon: '🍬',
   name: '植物軟糖',
-  sub: 'κ、ι，還是洋菜？',
+  sub: 'κ、ι、測試比例',
   c: GC.iota,
   el: /*#__PURE__*/React.createElement(GummyPanel, null),
-  jump: [['p-gummy-ans', '先看結論'], ['p-gummy-bite', '咬一口比比看'], ['p-gummy-why', '為什麼不同'], ['p-gummy-table', '五種比較'], ['p-gummy-temp', '提早凝固'], ['p-gummy-jelly', '果凍用／軟糖用'], ['p-gummy-make', '製程與試作'], ['p-gummy-id', '怎麼分辨'], ['p-gummy-limit', '規格書'], ['p-gummy-lit', '資料來源']]
+  jump: [['p-gummy-ans', '先看結論'], ['p-gummy-bite', '咬一口比比看'], ['p-gummy-why', '為什麼不同'], ['p-gummy-table', '五種比較'], ['p-gummy-ratio', '測試比例'], ['p-gummy-temp', '提早凝固'], ['p-gummy-jelly', '果凍用／軟糖用'], ['p-gummy-make', '製程順序'], ['p-gummy-id', '怎麼分辨'], ['p-gummy-limit', '規格書'], ['p-gummy-lit', '資料來源']]
+});
+
+/* ═══════════════════ 果汁果凍／機能果凍 ═══════════════════ */
+const JELLY_LIT = [...pick(GUMMY_LIT, 'fmc fao nestle'), {
+  k: 'kpage',
+  t: 'Avijeh Farjood：Kappa carrageenan 技術頁',
+  u: 'https://www.avijehfarjood.com/index.php/features/beverages/stabilizers/maltodextrin/2-latest/118-kappa-carageenan',
+  n: '供應商說明：pH 約 4.3 以下會變弱；凝固後較不怕酸；測試凝膠用 κ 0.5%＋氯化鉀 0.2%'
+}, {
+  k: 'wiley',
+  t: 'Food Hydrocolloids 概論（Wiley-VCH 試讀章節）',
+  u: 'https://application.wiley-vch.de/books/sample/352733758X_c01.pdf',
+  n: 'pH 4.5–5.5 以下鹿角菜膠會水解，加熱會加速；κ、ι 凝膠本身耐酸'
+}, {
+  k: 'acid',
+  t: '美國專利 US 12,382,977',
+  u: 'https://patents.google.com/patent/US12382977B2/en',
+  n: '1% λ-鹿角菜膠在 pH 2.5 加熱 10 分鐘，黏度下降 63%'
+}, {
+  k: 'gellan',
+  t: '日本專利 JP2009067886A（高強度結蘭膠）',
+  u: 'https://patents.google.com/patent/JP2009067886A/ja',
+  n: '酸性果凍殺菌後變軟的問題；加 0.05% 結蘭膠改善耐熱'
+}, {
+  k: 'lowk',
+  t: '日本專利 JP3182393B2（低溫凝固的鹿角菜膠）',
+  u: 'https://patents.google.com/patent/JP3182393B2/en',
+  n: 'κ 與刺槐豆膠的比例、總量、鉀含量'
+}, {
+  k: 'cation',
+  t: '美國專利 US 8,268,808',
+  u: 'https://patents.google.com/patent/US8268808B2/en',
+  n: '鉀、鈣離子越多，鹿角菜膠的凝固與融化溫度越高'
+}, {
+  k: 'drug',
+  t: '美國專利 US 9,452,150（藥用果凍）',
+  u: 'https://patents.google.com/patent/US9452150B2/en',
+  n: '鹿角菜膠 0.1–2%＋刺槐豆膠 0.05–1%；三個例子的果凍強度'
 }];
-function ProductPanel({
-  pid,
-  setPid
-}) {
-  const p = PRODUCTS.find(x => x.id === pid);
-  return /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-    className: "ptabs"
-  }, PRODUCTS.map(x => /*#__PURE__*/React.createElement("button", {
-    key: x.id,
-    "aria-pressed": x.id === pid,
-    className: x.id === pid ? 'on' : '',
+const GUM = {
+  kappa: {
+    n: 'κ 鹿角菜膠',
+    c: C.kappa
+  },
+  lbg: {
+    n: '刺槐豆膠',
+    c: C.lbg
+  },
+  kgm: {
+    n: '蒟蒻',
+    c: '#D9BE86'
+  },
+  la: {
+    n: '低醯基結蘭膠',
+    c: C.laGellan
+  },
+  ha: {
+    n: '高醯基結蘭膠',
+    c: '#F59DB5'
+  },
+  xan: {
+    n: '三仙膠',
+    c: C.xanthan
+  },
+  agar: {
+    n: '洋菜',
+    c: '#5FBFAE'
+  }
+};
+
+// 同樣的膠和酸，只差加酸的時機
+function AcidHeatDia() {
+  const t = useTime(),
+    c = (t + 8.4) % 11,
+    op = c > 10.4 ? (11 - c) / .6 : Math.min(1, c / .4 + .001);
+  const lane = (x, early) => {
+    const tl = early ? .5 : 5,
+      fall = smooth((c - tl) / .7),
+      acid = smooth((c - tl - .6) / .6);
+    const q = early ? smooth((c - 1.7) / 3) : 0,
+      hot = early ? c < 5.8 : c < 4.6,
+      fill = smooth((c - 6.2) / 1),
+      set = !early && c > 7.7;
+    const strand = (y, ph) => Array.from({
+      length: 6
+    }, (_, i) => {
+      const dx = q * (i - 2.5) * 1.6,
+        dy = q * 5.5 * Math.sin(i * 2.6 + ph);
+      return /*#__PURE__*/React.createElement("path", {
+        key: i,
+        d: 'M' + Array.from({
+          length: 6
+        }, (_, j) => {
+          const u = (i + j / 5 * (1 - .28 * q)) / 6;
+          return `${x - 38 + u * 76 + dx} ${y + 3.2 * Math.sin(u * 15 + ph + t * 1.4) + dy}`;
+        }).join(' L'),
+        fill: "none",
+        stroke: C.kappa,
+        strokeWidth: "4.4",
+        strokeLinecap: "round",
+        strokeLinejoin: "round"
+      });
+    });
+    const top = 204 - 34 * fill,
+      wob = !set ? 1.8 : 0;
+    return /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("rect", {
+      x: x - 50,
+      y: 66,
+      width: 100,
+      height: 62,
+      rx: "10",
+      fill: "#e3f1fb"
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: x - 50,
+      y: 66,
+      width: 100,
+      height: 62,
+      rx: "10",
+      fill: "#ffe680",
+      opacity: acid * .75
+    }), [80, 97, 114].map((y, i) => /*#__PURE__*/React.createElement("g", {
+      key: y
+    }, strand(y, i * 1.9))), /*#__PURE__*/React.createElement("path", {
+      d: `M${x - 54} 58 V122 Q${x - 54} 132 ${x - 44} 132 H${x + 44} Q${x + 54} 132 ${x + 54} 122 V58`,
+      fill: "none",
+      stroke: "#8f96a5",
+      strokeWidth: "3",
+      strokeLinecap: "round"
+    }), fall > 0 && acid < 1 && /*#__PURE__*/React.createElement("g", {
+      opacity: 1 - acid,
+      transform: `translate(${x + 16},${mix(48, 78, fall)})`
+    }, /*#__PURE__*/React.createElement("ellipse", {
+      rx: "11",
+      ry: "8",
+      fill: "#ffd21f",
+      stroke: "#e0a800",
+      strokeWidth: "1.4"
+    }), /*#__PURE__*/React.createElement("text", {
+      y: "4",
+      fontSize: "11",
+      fontWeight: "800",
+      textAnchor: "middle",
+      fill: "#6b4c00"
+    }, "酸")), hot && [-22, 0, 22].map((d, i) => /*#__PURE__*/React.createElement("path", {
+      key: d,
+      d: `M${x + d - 6} 150 Q${x + d - 7} ${142 + 1.5 * Math.sin(t * 9 + i)} ${x + d} ${136 + 1.5 * Math.sin(t * 8 + i * 2)} Q${x + d + 7} 143 ${x + d + 6} 150 Z`,
+      fill: "#ff8a3c"
+    })), fill > 0 && /*#__PURE__*/React.createElement("path", {
+      d: 'M' + Array.from({
+        length: 9
+      }, (_, i) => `${mix(x - 25, x + 25, i / 8)} ${top + wob * Math.sin(i * 1.5 + t * 4)}`).join(' L') + ` L${x + 22} 204 L${x - 22} 204 Z`,
+      fill: early ? '#cfe6f3' : C.kappa
+    }), set && /*#__PURE__*/React.createElement(Mini, {
+      x: x,
+      y: 188,
+      s: 1.2
+    }), /*#__PURE__*/React.createElement("path", {
+      d: `M${x - 28} 162 L${x - 23} 206 H${x + 23} L${x + 28} 162`,
+      fill: "none",
+      stroke: "#b8d8ea",
+      strokeWidth: "2.6",
+      strokeLinejoin: "round",
+      strokeLinecap: "round"
+    }));
+  };
+  return /*#__PURE__*/React.createElement(FitSVG, {
+    h: 236,
+    label: "酸先加一起煮，膠鏈會被切短而不凝固；膠煮溶後才加酸，膠鏈完整、可以凝固"
+  }, /*#__PURE__*/React.createElement(Label, {
+    x: 80,
+    y: 20,
+    t: "酸先加，一起煮",
+    fs: 14,
+    c: C.ink,
+    w: 800
+  }), /*#__PURE__*/React.createElement(Label, {
+    x: 240,
+    y: 20,
+    t: "煮溶後才加酸",
+    fs: 14,
+    c: C.ink,
+    w: 800
+  }), /*#__PURE__*/React.createElement(Label, {
+    x: 80,
+    y: 37,
+    t: "酸和熱泡在一起",
+    fs: 11.5
+  }), /*#__PURE__*/React.createElement(Label, {
+    x: 240,
+    y: 37,
+    t: "關火、加酸、馬上充填",
+    fs: 11.5
+  }), /*#__PURE__*/React.createElement("g", {
+    opacity: op
+  }, lane(80, true), lane(240, false)), /*#__PURE__*/React.createElement(Label, {
+    x: 80,
+    y: 227,
+    t: "鏈被切短，凝不起來",
+    fs: 12.5,
+    c: "#c62828",
+    w: 800
+  }), /*#__PURE__*/React.createElement(Label, {
+    x: 240,
+    y: 227,
+    t: "鏈完整，正常凝固",
+    fs: 12.5,
+    c: "#1e6f43",
+    w: 800
+  }));
+}
+const FX = [
+// [圖, 原料, 會怎樣, 文獻, 怎麼做, 文獻]
+['🍋', '酸性原料', '果汁、檸檬酸、維生素 C、葡萄糖胺鹽酸鹽', 'pH 下降，加熱時膠被切短，果凍變軟', 'wiley', '膠煮溶後才加，加完馬上充填；用檸檬酸鈉或檸檬酸鉀緩衝', ''], ['🦴', '鈣、鎂', '乳酸鈣、檸檬酸鈣、海藻鈣', '鈣會讓 κ 變脆', 'fmc', '先算總鈣量，用水溶開後最後加。配方有 ι、低醯基結蘭膠或低甲氧基果膠時，更容易提早凝固', ''], ['⚡', '鉀、電解質', '檸檬酸鉀、氯化鉀、運動配方', '凝膠變硬，凝固溫度也變高', 'cation', '配方已有檸檬酸鉀時，氯化鉀要減量；充填溫度跟著調高', ''], ['🧬', '膠原胜肽、蛋白質', '每份幾公克的高用量', '胜肽本身不會凝固，加多會讓果凍變軟，也容易起泡', '', '先用溫水溶開、靜置消泡；從總膠量較高的那組開始測', ''], ['🦠', '益生菌', '活菌粉', '一般加熱殺菌後，活菌多半無法存活', '', '改用熱處理菌體或耐熱的芽孢型，標示也要跟著改', ''], ['🌼', '油溶性原料', '葉黃素、魚油、維生素 E', '容易浮油、混濁，照光加熱會褪色', '', '選水分散型，搭配避光包材', ''], ['🌾', '膳食纖維、糖醇', '高纖、低糖配方', '會搶水，膠比較難溶開', '', '先把膠煮溶，再加這些原料', '']];
+function JellyPanel() {
+  const COLS = [{
+    t: '只用 κ',
+    c: C.kappa
+  }, {
+    t: 'κ＋刺槐豆膠',
+    c: '#A9D39B'
+  }, {
+    t: 'κ＋蒟蒻',
+    c: '#E9D6AC'
+  }, {
+    t: '低醯基結蘭膠',
+    c: C.laGellan
+  }, {
+    t: '洋菜',
+    c: C.agar
+  }];
+  return /*#__PURE__*/React.createElement(LitCtx.Provider, {
+    value: JELLY_LIT
+  }, /*#__PURE__*/React.createElement(Sect, {
+    id: "p-jelly-ans",
+    title: "🍊 果汁果凍／機能果凍：先看結論"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "hero"
+  }, "骨架靠 ", /*#__PURE__*/React.createElement("b", null, "κ"), "，彈性靠 ", /*#__PURE__*/React.createElement("b", null, "刺槐豆膠和蒟蒻"), "。", /*#__PURE__*/React.createElement("br", null), "加了果汁和機能原料，最要防的是 ", /*#__PURE__*/React.createElement("b", null, "酸＋熱"), "。"), /*#__PURE__*/React.createElement("div", {
+    className: "ans"
+  }, /*#__PURE__*/React.createElement("div", {
     style: {
-      '--c': x.c
-    },
-    onClick: () => setPid(x.id)
+      '--c': C.kappa
+    }
+  }, /*#__PURE__*/React.createElement("b", null, "κ 是骨架"), "刺槐豆膠、蒟蒻在這裡是幫手，單獨不會凝固。κ 要有鉀才凝得硬。", /*#__PURE__*/React.createElement(Cite, {
+    k: "fmc"
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      '--c': '#ffd21f'
+    }
+  }, /*#__PURE__*/React.createElement("b", null, "酸最後才加"), "pH 約 4.3 以下，鹿角菜膠加熱會變弱；凝固之後就比較不怕酸。", /*#__PURE__*/React.createElement(Cite, {
+    k: "kpage"
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      '--c': C.lbg
+    }
+  }, /*#__PURE__*/React.createElement("b", null, "先看機能原料"), "酸、鈣、鉀都會改變硬度和凝固溫度，要一起算進配方。", /*#__PURE__*/React.createElement(Cite, {
+    k: "wiley cation"
+  })))), /*#__PURE__*/React.createElement(Sect, {
+    id: "p-jelly-acid",
+    title: "為什麼酸要最後加？",
+    sub: "同樣的膠、同樣的酸，只差在什麼時候加。"
+  }, /*#__PURE__*/React.createElement(AcidHeatDia, null), /*#__PURE__*/React.createElement(Tip, null, "pH 4.5–5.5 以下，酸就會把鹿角菜膠的鏈切短，溫度越高越快", /*#__PURE__*/React.createElement(Cite, {
+    k: "wiley"
+  }), "。有件專利把 1% 的 λ 型放在 pH 2.5 加熱 10 分鐘，黏度掉了 63%", /*#__PURE__*/React.createElement(Cite, {
+    k: "acid"
+  }), "。一旦凝固，κ 和 ι 的凝膠就比較耐酸", /*#__PURE__*/React.createElement(Cite, {
+    k: "wiley kpage"
+  }), "。")), /*#__PURE__*/React.createElement(Sect, {
+    id: "p-jelly-mix",
+    title: "該用哪一組膠？"
+  }, /*#__PURE__*/React.createElement(CmpTable, {
+    cols: COLS,
+    min: 800,
+    rows: [['口感', '硬、脆', '滑、有彈性', '更 Q、有咬勁', '硬脆、很透明', '硬脆'], ['出水', /*#__PURE__*/React.createElement(React.Fragment, null, "會", /*#__PURE__*/React.createElement(Cite, {
+      k: "fmc"
+    })), /*#__PURE__*/React.createElement(React.Fragment, null, "較少", /*#__PURE__*/React.createElement(Cite, {
+      k: "fmc"
+    })), /*#__PURE__*/React.createElement(React.Fragment, null, "較少", /*#__PURE__*/React.createElement(Cite, {
+      k: "fmc"
+    })), '會', '放久會'], ['公開用量', /*#__PURE__*/React.createElement(React.Fragment, null, "鹿角菜膠 0.5%（軟）到 1.5%（很硬）", /*#__PURE__*/React.createElement(Cite, {
+      k: "nestle"
+    })), /*#__PURE__*/React.createElement(React.Fragment, null, "κ 0.4–1%＋刺槐豆膠 0.1–0.5%", /*#__PURE__*/React.createElement(Cite, {
+      k: "nestle"
+    })), '見下方測試比例', /*#__PURE__*/React.createElement(React.Fragment, null, "0.1–0.5%", /*#__PURE__*/React.createElement(Cite, {
+      k: "nestle"
+    })), /*#__PURE__*/React.createElement(React.Fragment, null, "最多約 1%", /*#__PURE__*/React.createElement(Cite, {
+      k: "fao"
+    }))], ['酸性下殺菌', /*#__PURE__*/React.createElement(React.Fragment, null, "容易變軟", /*#__PURE__*/React.createElement(Cite, {
+      k: "gellan"
+    })), /*#__PURE__*/React.createElement(React.Fragment, null, "容易變軟", /*#__PURE__*/React.createElement(Guess, null)), /*#__PURE__*/React.createElement(React.Fragment, null, "容易變軟", /*#__PURE__*/React.createElement(Guess, null)), /*#__PURE__*/React.createElement(React.Fragment, null, "較耐；少量加進鹿角菜膠也有幫助", /*#__PURE__*/React.createElement(Cite, {
+      k: "gellan"
+    })), /*#__PURE__*/React.createElement(React.Fragment, null, "pH 約 5–8 較適合", /*#__PURE__*/React.createElement(Cite, {
+      k: "fao"
+    }))], ['要留意', '要有鉀', '刺槐豆膠約 80°C 才完全溶開；凝膠較不透明', '小型蒟蒻果凍要標噎嗆警語', '對鈣很敏感', '要煮沸才溶得開']]
+  }), /*#__PURE__*/React.createElement(GuessNote, null)), /*#__PURE__*/React.createElement(Sect, {
+    id: "p-jelly-trial",
+    title: "建議測試比例",
+    sub: /*#__PURE__*/React.createElement(React.Fragment, null, "選好批量和總膠量，直接照克數秤。總膠量先抓 0.7–1.0%", /*#__PURE__*/React.createElement(Guess, null), "；公開配方大約在 0.5–1.5%", /*#__PURE__*/React.createElement(Cite, {
+      k: "nestle"
+    }), "。")
+  }, /*#__PURE__*/React.createElement(TrialBox, {
+    gums: [GUM.kappa, GUM.lbg, GUM.kgm, GUM.la],
+    totals: [.7, .8, 1],
+    def: .8,
+    groups: [{
+      n: 'κ：刺槐豆膠：蒟蒻＝2：1：1',
+      p: [2, 1, 1, 0],
+      star: '先做這組',
+      d: '彈性、滑度、保水比較平衡'
+    }, {
+      n: '上面那組＋結蘭膠（7：4：4：1）',
+      p: [7, 4, 4, 1],
+      star: '酸性、要殺菌時加做',
+      d: '專利只加 0.05% 高強度結蘭膠，就改善鹿角菜膠凍的耐熱',
+      k: 'gellan'
+    }, {
+      n: 'κ：刺槐豆膠＝6：4',
+      p: [6, 4, 0, 0],
+      d: '滑、有彈性。專利的比例範圍是 8：2 到 4：6',
+      k: 'lowk'
+    }, {
+      n: 'κ：蒟蒻＝6：4',
+      p: [6, 0, 4, 0],
+      d: '更 Q、有咬勁'
+    }, {
+      n: '只用 κ（對照）',
+      p: [1, 0, 0, 0],
+      d: '看 κ 本身的硬度和出水'
+    }]
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "duo",
+    style: {
+      marginTop: 14
+    }
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("b", null, "鉀加多少？"), "常見的測試凝膠是 κ 0.5%＋氯化鉀 0.2%", /*#__PURE__*/React.createElement(Cite, {
+    k: "kpage"
+  }), "。可以先從 0.1–0.2% 試；配方已有檸檬酸鉀就減量。", /*#__PURE__*/React.createElement(Guess, null)), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("b", null, "硬度抓多少？"), "一件藥用果凍專利的三個例子，強度是 54、63、152 gf/cm²", /*#__PURE__*/React.createElement(Cite, {
+    k: "drug"
+  }), "，可以當「好吞」的參考。")), /*#__PURE__*/React.createElement("div", {
+    className: "pnote",
+    style: {
+      fontSize: 14
+    }
+  }, "每組量四件事：殺菌前後的硬度、出水量、成品 pH、放 30 天的變化。")), /*#__PURE__*/React.createElement(Sect, {
+    id: "p-jelly-func",
+    title: "機能原料會怎麼影響果凍？",
+    sub: "很多「凝不起來」，其實是原料造成的。"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "fx"
+  }, FX.map(([ic, n, eg, a, ak, b, bk]) => /*#__PURE__*/React.createElement("div", {
+    key: n
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "fx-h"
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
-  }, x.icon), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("b", null, x.name), /*#__PURE__*/React.createElement("small", null, x.sub))))), /*#__PURE__*/React.createElement("div", {
-    className: "chips"
-  }, p.jump.map(([id, n]) => /*#__PURE__*/React.createElement("button", {
-    key: id,
-    onClick: () => document.getElementById(id).scrollIntoView({
-      behavior: 'smooth',
-      block: 'start'
-    })
-  }, n))), p.el);
+  }, ic), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("b", null, n), /*#__PURE__*/React.createElement("small", null, eg))), /*#__PURE__*/React.createElement("div", {
+    className: "fx-a"
+  }, /*#__PURE__*/React.createElement("i", null, "會怎樣"), a, ak ? /*#__PURE__*/React.createElement(Cite, {
+    k: ak
+  }) : /*#__PURE__*/React.createElement(Guess, null)), /*#__PURE__*/React.createElement("div", {
+    className: "fx-b"
+  }, /*#__PURE__*/React.createElement("i", null, "怎麼做"), b, bk ? /*#__PURE__*/React.createElement(Cite, {
+    k: bk
+  }) : /*#__PURE__*/React.createElement(Guess, null))))), /*#__PURE__*/React.createElement(GuessNote, null)), /*#__PURE__*/React.createElement(Sect, {
+    id: "p-jelly-make",
+    title: "製程順序"
+  }, /*#__PURE__*/React.createElement(Steps, {
+    items: [['🥄', '先乾拌', /*#__PURE__*/React.createElement(React.Fragment, null, "膠粉和部分糖拌勻，較不會結塊", /*#__PURE__*/React.createElement(Guess, null))], ['💧', '煮溶', /*#__PURE__*/React.createElement(React.Fragment, null, "倒進水裡攪散，煮到 90°C 以上，確認沒有顆粒", /*#__PURE__*/React.createElement(Guess, null))], ['🌡️', '關火降溫', /*#__PURE__*/React.createElement(React.Fragment, null, "降到約 80°C，還是液體、但不再滾燙", /*#__PURE__*/React.createElement(Guess, null))], ['🍊', '加果汁、酸、機能原料', /*#__PURE__*/React.createElement(React.Fragment, null, "最後才加", /*#__PURE__*/React.createElement(Cite, {
+      k: "fmc"
+    }), "，攪勻馬上充填")], ['🔥', '封口殺菌', /*#__PURE__*/React.createElement(React.Fragment, null, "溫度和時間要依成品 pH 驗證，請殺菌負責人確認")], ['🧊', '快速冷卻', /*#__PURE__*/React.createElement(React.Fragment, null, "縮短膠泡在酸和熱裡的時間", /*#__PURE__*/React.createElement(Guess, null))]]
+  })), /*#__PURE__*/React.createElement(Sect, {
+    id: "p-jelly-fix",
+    title: "太軟、凝不起來？先留一杯不殺菌",
+    sub: "同一鍋，殺菌前先舀一杯放到全涼，再和殺菌後的比。"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "duo"
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: '#fdf0f0'
+    }
+  }, /*#__PURE__*/React.createElement("b", null, "沒殺菌那杯會凝固"), "問題在殺菌：酸和熱把膠切短了。", /*#__PURE__*/React.createElement("ul", null, /*#__PURE__*/React.createElement("li", null, "酸和果汁改成最後加"), /*#__PURE__*/React.createElement("li", null, "縮短高溫時間，殺完馬上冰水冷卻"), /*#__PURE__*/React.createElement("li", null, "用緩衝鹽把 pH 拉高一點，殺菌條件要重新確認"), /*#__PURE__*/React.createElement("li", null, "加 0.05% 高強度結蘭膠", /*#__PURE__*/React.createElement(Cite, {
+    k: "gellan"
+  })))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: '#eef5fd'
+    }
+  }, /*#__PURE__*/React.createElement("b", null, "沒殺菌那杯也不凝固"), "問題在煮膠或配方。", /*#__PURE__*/React.createElement("ul", null, /*#__PURE__*/React.createElement("li", null, "膠有沒有煮溶？看有沒有透明顆粒"), /*#__PURE__*/React.createElement("li", null, "有沒有鉀？κ 沒有鉀會很軟", /*#__PURE__*/React.createElement(Cite, {
+    k: "fmc"
+  })), /*#__PURE__*/React.createElement("li", null, "κ 夠不夠？只加刺槐豆膠和蒟蒻不會凝"), /*#__PURE__*/React.createElement("li", null, "總膠量拉到 0.7% 以上再試", /*#__PURE__*/React.createElement(Guess, null))))), /*#__PURE__*/React.createElement(Tip, {
+    c: "#c62828",
+    bg: "#fdeeee"
+  }, "⚖️ 含蒟蒻的小型果凍有噎嗆警語規定。「機能」「保健」能不能寫在包裝上，請先查健康食品和標示廣告的規定。", /*#__PURE__*/React.createElement(GoBtn, {
+    z: 5
+  }, "看法規分頁 →"))), /*#__PURE__*/React.createElement(LitList, {
+    id: "p-jelly-lit"
+  }));
 }
+PRODUCTS.push({
+  id: 'jelly',
+  icon: '🍊',
+  name: '果汁／機能果凍',
+  sub: '酸、熱、機能原料',
+  c: C.kappa,
+  el: /*#__PURE__*/React.createElement(JellyPanel, null),
+  jump: [['p-jelly-ans', '先看結論'], ['p-jelly-acid', '酸要最後加'], ['p-jelly-mix', '用哪組膠'], ['p-jelly-trial', '測試比例'], ['p-jelly-func', '機能原料'], ['p-jelly-make', '製程順序'], ['p-jelly-fix', '凝不起來'], ['p-jelly-lit', '資料來源']]
+});
+
+/* ═══════════════════ 吸的凍飲 ═══════════════════ */
+const DRINK_LIT = [{
+  k: 'jp2005',
+  t: '日本專利 JP2005176749A（凍飲用膠）',
+  u: 'https://patents.google.com/patent/JP2005176749A/ja',
+  n: '三仙膠搭配鹿角菜膠、蒟蒻或刺槐豆膠；總量與凝固溫度'
+}, {
+  k: 'jp3607',
+  t: '日本專利 JP3607240B2（凍飲）',
+  u: 'https://patents.google.com/patent/JP3607240B2/en',
+  n: '三仙膠、刺槐豆膠／蒟蒻、鹿角菜膠／洋菜三類膠併用，用量 0.17–0.18%'
+}, {
+  k: 'jp2567',
+  t: '日本專利 JP2567566B2（凍飲製法）',
+  u: 'https://patents.google.com/patent/JP2567566B2/ja',
+  n: '低溫凝固鹿角菜膠：刺槐豆膠：蒟蒻＝7：2：1，用量 0.5%，80°C 攪拌 10 分鐘'
+}, {
+  k: 'jp2012',
+  t: '日本專利 JP2012024055A（凍飲與製法）',
+  u: 'https://patents.google.com/patent/JP2012024055A/en',
+  n: '低、高醯基結蘭膠併用的離水與強度；20°C 放一週的評估方法（讀到摘要段落）'
+}, {
+  k: 'us2004',
+  t: '美國專利公開 US 2004/0025700（果汁凍飲）',
+  u: 'https://patents.google.com/patent/US20040025700A1/en',
+  n: '三仙膠＋刺槐豆膠，含 5% 果汁，凝固後仍會流動，裝在軟袋'
+}, {
+  k: 'lowcal',
+  t: '美國專利 US 11,779,035（低熱量凍飲）',
+  u: 'https://patents.google.com/patent/US11779035B2/en',
+  n: '以結蘭膠為主；小而軟的凝膠塊喉感較好'
+}, ...pick(JELLY_LIT, 'nestle lowk cation kpage'), ...pick(GUMMY_LIT, 'tanis')];
+function SuckDia() {
+  const t = useTime(),
+    c = (t + 3) % 8,
+    lv = 104 + 46 * smooth(c / 7),
+    op = c > 7.5 ? (8 - c) / .5 : Math.min(1, c / .35 + .001),
+    G = '#BFA3EA',
+    D = '#A583DC';
+  const P = (x, k, title, res, col) => {
+    const lumps = [];
+    if (k === 'mid') for (let r = 0; r < 7; r++) for (let i = 0; i < 5; i++) {
+      const y = 176 - r * 12.5;
+      if (y > lv) lumps.push( /*#__PURE__*/React.createElement("rect", {
+        key: r + '-' + i,
+        x: -5.6,
+        y: -5.2,
+        width: 11.2,
+        height: 10.4,
+        rx: "3",
+        fill: (r + i) % 2 ? G : D,
+        transform: `translate(${x - 27 + i * 13.5 + r % 2 * 2},${y}) rotate(${(r * 37 + i * 23) % 24 - 12})`
+      }));
+    }
+    return /*#__PURE__*/React.createElement("g", {
+      key: k
+    }, /*#__PURE__*/React.createElement(Label, {
+      x: x,
+      y: 20,
+      t: title,
+      fs: 15,
+      c: C.ink,
+      w: 800
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: x - 6.5,
+      y: 64,
+      width: 13,
+      height: 26,
+      fill: "#fff",
+      stroke: "#8f96a5",
+      strokeWidth: "1.8"
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: x,
+      cy: 50,
+      r: 20,
+      fill: "#ffe1c6",
+      stroke: "#f0c29a",
+      strokeWidth: "1.4"
+    }), [-7, 7].map(d => k === 'hard' ? /*#__PURE__*/React.createElement("path", {
+      key: d,
+      d: d < 0 ? `M${x - 10} 43 l6 3 l-6 3` : `M${x + 10} 43 l-6 3 l6 3`,
+      fill: "none",
+      stroke: "#3a3a3a",
+      strokeWidth: "1.9",
+      strokeLinecap: "round",
+      strokeLinejoin: "round"
+    }) : /*#__PURE__*/React.createElement("circle", {
+      key: d,
+      cx: x + d,
+      cy: 46,
+      r: "2.4",
+      fill: "#3a3a3a"
+    })), [-12, 12].map(d => /*#__PURE__*/React.createElement("ellipse", {
+      key: d,
+      cx: x + d,
+      cy: 53,
+      rx: "3.6",
+      ry: "2.4",
+      fill: "#ff9d9d",
+      opacity: ".7"
+    })), /*#__PURE__*/React.createElement("ellipse", {
+      cx: x,
+      cy: 62,
+      rx: k === 'hard' ? 5 : 4.4,
+      ry: k === 'hard' ? 5 : 4,
+      fill: "#c8574c"
+    }), /*#__PURE__*/React.createElement("g", {
+      opacity: op
+    }, k === 'soft' && /*#__PURE__*/React.createElement("path", {
+      d: 'M' + Array.from({
+        length: 10
+      }, (_, i) => `${x - 34 + i * 68 / 9} ${lv + 2 * Math.sin(i * 1.3 + t * 5)}`).join(' L') + ` L${x + 36} 182 L${x - 36} 182 Z`,
+      fill: G
+    }), lumps, k === 'hard' && /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("rect", {
+      x: x - 34,
+      y: 98,
+      width: 68,
+      height: 84,
+      rx: "6",
+      fill: D
+    }), [-17, 0, 17].map(d => /*#__PURE__*/React.createElement("line", {
+      key: d,
+      x1: x + d,
+      x2: x + d,
+      y1: 100,
+      y2: 180,
+      stroke: "#fff",
+      strokeWidth: "1.6",
+      opacity: ".45"
+    })), [118, 162].map(y => /*#__PURE__*/React.createElement("line", {
+      key: y,
+      x1: x - 33,
+      x2: x + 33,
+      y1: y,
+      y2: y,
+      stroke: "#fff",
+      strokeWidth: "1.6",
+      opacity: ".45"
+    })), /*#__PURE__*/React.createElement("g", {
+      transform: `translate(${x + Math.sin(t * 22) * .8} 140)`
+    }, /*#__PURE__*/React.createElement("circle", {
+      cx: "-6",
+      cy: "0",
+      r: "2.4",
+      fill: "#3a3a3a"
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "6",
+      cy: "0",
+      r: "2.4",
+      fill: "#3a3a3a"
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M-4 9 Q0 4 4 9",
+      fill: "none",
+      stroke: "#3a3a3a",
+      strokeWidth: "1.9",
+      strokeLinecap: "round"
+    }))), k === 'soft' && [0, .33, .66].map(o => /*#__PURE__*/React.createElement(Drop, {
+      key: o,
+      x: x,
+      y: 90 - (t * 2 + o) % 1 * 24,
+      r: 3,
+      c: D
+    })), k === 'mid' && [0, .5].map(o => {
+      const u = (t * 1.1 + o) % 1;
+      return /*#__PURE__*/React.createElement("rect", {
+        key: o,
+        x: -4,
+        y: -4,
+        width: 8,
+        height: 8,
+        rx: "2.4",
+        fill: D,
+        transform: `translate(${x},${89 - u * 22}) rotate(${u * 160})`
+      });
+    })), /*#__PURE__*/React.createElement("path", {
+      d: `M${x - 7} 90 H${x - 24} Q${x - 36} 91 ${x - 37} 102 L${x - 40} 178 Q${x - 40} 187 ${x - 31} 187 H${x + 31} Q${x + 40} 187 ${x + 40} 178 L${x + 37} 102 Q${x + 36} 91 ${x + 24} 90 H${x + 7}`,
+      fill: "none",
+      stroke: "#8f96a5",
+      strokeWidth: "2.6",
+      strokeLinecap: "round"
+    }), /*#__PURE__*/React.createElement(Label, {
+      x: x,
+      y: 207,
+      t: res,
+      fs: 12.5,
+      c: col,
+      w: 800
+    }));
+  };
+  return /*#__PURE__*/React.createElement(FitSVG, {
+    h: 218,
+    label: "吸的凍飲：膠太少像喝飲料，剛好會碎成小塊滑進嘴，膠太多吸不動"
+  }, P(54, 'soft', '太軟', '像喝飲料', '#b45309'), P(160, 'mid', '剛好', '碎成小塊滑進嘴', '#1e6f43'), P(266, 'hard', '太硬', '吸不動', '#c62828'));
+}
+function DoseScale() {
+  const X = v => 88 + v * 74,
+    R = [['吸的凍飲', .1, .3, '#8E6CC8'], ['杯裝果凍', .5, 1.5, '#bcc3d0'], ['植物軟糖', 1.5, 2.5, '#bcc3d0']];
+  return /*#__PURE__*/React.createElement(FitSVG, {
+    h: 132,
+    label: "常見膠量：吸的凍飲 0.1–0.3%，杯裝果凍 0.5–1.5%，植物軟糖 1.5–2.5%"
+  }, [0, 1, 2, 3].map(v => /*#__PURE__*/React.createElement("g", {
+    key: v
+  }, /*#__PURE__*/React.createElement("line", {
+    x1: X(v),
+    x2: X(v),
+    y1: 8,
+    y2: 108,
+    stroke: "#e5e5ea"
+  }), /*#__PURE__*/React.createElement("text", {
+    x: X(v),
+    y: 124,
+    fontSize: "11.5",
+    textAnchor: "middle",
+    fill: C.sub
+  }, v, "%"))), R.map(([n, a, b, c], i) => /*#__PURE__*/React.createElement("g", {
+    key: n
+  }, /*#__PURE__*/React.createElement("title", null, `${n}：${a}–${b}%`), /*#__PURE__*/React.createElement("text", {
+    x: 80,
+    y: 30 + i * 32,
+    fontSize: "13",
+    fontWeight: "700",
+    textAnchor: "end",
+    fill: C.ink
+  }, n), /*#__PURE__*/React.createElement("rect", {
+    x: X(a),
+    y: 16 + i * 32,
+    width: X(b) - X(a),
+    height: 18,
+    rx: "4",
+    fill: c
+  }), /*#__PURE__*/React.createElement("text", {
+    x: i === 2 ? X(a) - 6 : X(b) + 6,
+    y: 30 + i * 32,
+    fontSize: "12.5",
+    textAnchor: i === 2 ? 'end' : 'start',
+    fill: C.ink
+  }, a, "–", b, "%"))));
+}
+const DG = [GUM.xan, {
+  n: '鹿角菜膠',
+  c: C.kappa
+}, GUM.lbg, GUM.kgm, GUM.agar, GUM.la, GUM.ha];
+const DRINK_REC = [
+// [名稱, 比例(對應 DG), 用量, 特色, 文獻]
+['三類膠併用', [29, 17, 12, 17, 13, 0, 0], '0.17%', '專利把三仙膠、刺槐豆膠／蒟蒻、鹿角菜膠／洋菜一起用。長條是市售複方的比例，其餘 12% 是糊精。', 'jp3607'], ['鹿角菜膠系', [0, 7, 2, 1, 0, 0, 0], '0.5%', '選 10–25°C 才凝固的鹿角菜膠，充填時不會先凝固。80°C 攪拌 10 分鐘溶解。', 'jp2567']];
+function DrinkPanel() {
+  return /*#__PURE__*/React.createElement(LitCtx.Provider, {
+    value: DRINK_LIT
+  }, /*#__PURE__*/React.createElement(Sect, {
+    id: "p-drink-ans",
+    title: "🧃 吸的凍飲：先看結論"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "hero"
+  }, "要 ", /*#__PURE__*/React.createElement("b", null, "凝得住，又吸得動"), "。", /*#__PURE__*/React.createElement("br", null), "膠量大多只要 ", /*#__PURE__*/React.createElement("b", null, "0.1–0.3%"), "，約是杯裝果凍的五分之一。"), /*#__PURE__*/React.createElement("div", {
+    className: "ans"
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      '--c': C.xanthan
+    }
+  }, /*#__PURE__*/React.createElement("b", null, "主角常是三仙膠"), "搭配刺槐豆膠或蒟蒻，會凝固但還能流動。", /*#__PURE__*/React.createElement(Cite, {
+    k: "jp2005 us2004"
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      '--c': C.kappa
+    }
+  }, /*#__PURE__*/React.createElement("b", null, "鹿角菜膠要挑型號"), "選低溫才凝固的，充填時才不會先凝在機器裡。用量約 0.5%。", /*#__PURE__*/React.createElement(Cite, {
+    k: "jp2567"
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      '--c': C.haGellan
+    }
+  }, /*#__PURE__*/React.createElement("b", null, "怕出水，用兩種結蘭膠"), "專利比較後認為，低醯基＋高醯基的離水和強度最理想。", /*#__PURE__*/React.createElement(Cite, {
+    k: "jp2012"
+  })))), /*#__PURE__*/React.createElement(Sect, {
+    id: "p-drink-suck",
+    title: "怎樣叫「吸得動」？",
+    sub: "示意動畫：同樣用力吸，三種凝膠的差別。"
+  }, /*#__PURE__*/React.createElement(SuckDia, null), /*#__PURE__*/React.createElement(Tip, null, "小而軟的凝膠塊，比大而硬的好入喉", /*#__PURE__*/React.createElement(Cite, {
+    k: "lowcal"
+  }), "。膠太少也不行：有專利測過，κ＋刺槐豆膠合計 0.15% 只會微微凝固，一搖就變成液體", /*#__PURE__*/React.createElement(Cite, {
+    k: "jp2012"
+  }), "。")), /*#__PURE__*/React.createElement(Sect, {
+    id: "p-drink-dose",
+    title: "要放多少膠？和其他成品比一比",
+    sub: "占成品重量的百分比"
+  }, /*#__PURE__*/React.createElement(DoseScale, null), /*#__PURE__*/React.createElement("div", {
+    className: "pnote",
+    style: {
+      fontSize: 14
+    }
+  }, "吸的凍飲：專利的較佳範圍 0.1–0.3%，最佳 0.15–0.25%", /*#__PURE__*/React.createElement(Cite, {
+    k: "jp2005"
+  }), "。杯裝果凍：鹿角菜膠 0.5–1.5%", /*#__PURE__*/React.createElement(Cite, {
+    k: "nestle"
+  }), "。植物軟糖：鹿角菜膠 1.5–2.5%", /*#__PURE__*/React.createElement(Cite, {
+    k: "tanis"
+  }), "。")), /*#__PURE__*/React.createElement(Sect, {
+    id: "p-drink-trial",
+    title: "建議測試比例",
+    sub: "選好批量，直接照克數秤。每組的總膠量不同，已經算在裡面。"
+  }, /*#__PURE__*/React.createElement(TrialBox, {
+    gums: DG,
+    groups: [{
+      n: '三仙膠：鹿角菜膠：刺槐豆膠：蒟蒻：洋菜＝2：1：1：1：1',
+      p: [2, 1, 1, 1, 1, 0, 0],
+      tot: .18,
+      star: '先做這組',
+      d: '依專利的用量：三仙膠、刺槐豆膠、蒟蒻合計 0.12%，鹿角菜膠和洋菜合計 0.06%。三仙膠的占比取中間值',
+      k: 'jp3607',
+      guess: true
+    }, {
+      n: '三仙膠：刺槐豆膠＝1：1',
+      p: [1, 0, 1, 0, 0, 0, 0],
+      tot: .2,
+      star: '最簡單',
+      d: '只要兩支膠，軟、會流動。組合有專利，比例是建議起點',
+      k: 'us2004',
+      guess: true
+    }, {
+      n: '鹿角菜膠：刺槐豆膠：蒟蒻＝7：2：1',
+      p: [0, 7, 2, 1, 0, 0, 0],
+      tot: .5,
+      d: '膠量較高，會比較像軟果凍。鹿角菜膠要選 10–25°C 才凝固的',
+      k: 'jp2567'
+    }, {
+      n: '低醯基：高醯基結蘭膠＝1：1',
+      p: [0, 0, 0, 0, 0, 1, 1],
+      tot: .15,
+      d: '較不出水。組合有專利，比例和用量是建議起點',
+      k: 'jp2012',
+      guess: true
+    }]
+  }), /*#__PURE__*/React.createElement(GuessNote, null), /*#__PURE__*/React.createElement("h3", null, "怎麼量才客觀？"), /*#__PURE__*/React.createElement("div", {
+    className: "duo"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("b", null, "出水和強度"), "20°C 放一週，再量離水和凝膠強度", /*#__PURE__*/React.createElement(Cite, {
+    k: "jp2012"
+  }), "。"), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("b", null, "吸得動嗎"), "用同一款吸嘴袋、同樣的力擠 10 秒，秤流出幾克。", /*#__PURE__*/React.createElement(Guess, null)))), /*#__PURE__*/React.createElement(Sect, {
+    id: "p-drink-rec",
+    title: "公開配方長什麼樣？"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "trial"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "tr-list"
+  }, DRINK_REC.map(([n, p, u, d, k]) => /*#__PURE__*/React.createElement("div", {
+    key: n
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "tr-h"
+  }, /*#__PURE__*/React.createElement("b", null, n), /*#__PURE__*/React.createElement("span", {
+    className: "use"
+  }, "用量 ", u)), /*#__PURE__*/React.createElement(GumBar, {
+    gums: DG,
+    p: p,
+    amt: v => v
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "tr-d"
+  }, d, /*#__PURE__*/React.createElement(Cite, {
+    k: k
+  }))))))), /*#__PURE__*/React.createElement(Sect, {
+    id: "p-drink-make",
+    title: "製程順序"
+  }, /*#__PURE__*/React.createElement(Steps, {
+    items: [['🥄', '先乾拌', /*#__PURE__*/React.createElement(React.Fragment, null, "不同的膠粉先拌勻", /*#__PURE__*/React.createElement(Cite, {
+      k: "us2004"
+    }))], ['💧', '煮溶', /*#__PURE__*/React.createElement(React.Fragment, null, "專利做法是 80°C 攪拌 10 分鐘", /*#__PURE__*/React.createElement(Cite, {
+      k: "jp2567"
+    }))], ['🍊', '加果汁、酸、機能原料', /*#__PURE__*/React.createElement(React.Fragment, null, "最後才加，避免膠被酸和熱切短", /*#__PURE__*/React.createElement(Cite, {
+      k: "kpage"
+    }))], ['🧃', '趁熱充填吸嘴袋', /*#__PURE__*/React.createElement(React.Fragment, null, "溫度要高於凝固溫度；鉀、鈣越多，凝固溫度越高", /*#__PURE__*/React.createElement(Cite, {
+      k: "cation"
+    }))], ['🔥', '殺菌', /*#__PURE__*/React.createElement(React.Fragment, null, "溫度和時間要依成品 pH 驗證，請殺菌負責人確認")], ['🧊', '冷卻定型', /*#__PURE__*/React.createElement(React.Fragment, null, "放到全涼再判斷口感", /*#__PURE__*/React.createElement(Guess, null))]]
+  }), /*#__PURE__*/React.createElement("h3", null, "遇到狀況，先查這裡"), /*#__PURE__*/React.createElement("div", {
+    className: "qa"
+  }, [['吸不動', '總膠量先降一點，鉀也減少；或換成三仙膠系', ''], ['一搖就變水', '膠太少。κ＋刺槐豆膠合計 0.15% 就會這樣，先往 0.2% 以上試', 'jp2012'], ['放久出水', '低、高醯基結蘭膠併用', 'jp2012'], ['充填時就凝固', '換低鉀的 κ，專利把鉀含量壓在 1% 以下；或提高充填溫度', 'lowk'], ['果肉沉底', '加少量高醯基結蘭膠幫忙懸浮', '']].map(([a, b, k]) => /*#__PURE__*/React.createElement("div", {
+    key: a
+  }, /*#__PURE__*/React.createElement("b", null, a), /*#__PURE__*/React.createElement("span", null, b, k ? /*#__PURE__*/React.createElement(Cite, {
+    k: k
+  }) : /*#__PURE__*/React.createElement(Guess, null))))), /*#__PURE__*/React.createElement(Tip, {
+    c: "#c62828",
+    bg: "#fdeeee"
+  }, "⚖️ 配方有蒟蒻時要留意外銷：香港要求其他包裝的蒟蒻果凍標示中英文防噎警語，歐盟不准蒟蒻用在果凍糖果。", /*#__PURE__*/React.createElement(GoBtn, {
+    z: 5
+  }, "看法規分頁 →"))), /*#__PURE__*/React.createElement(LitList, {
+    id: "p-drink-lit"
+  }));
+}
+PRODUCTS.push({
+  id: 'drink',
+  icon: '🧃',
+  name: '吸的凍飲',
+  sub: '凝得住、吸得動',
+  c: '#BFA3EA',
+  el: /*#__PURE__*/React.createElement(DrinkPanel, null),
+  jump: [['p-drink-ans', '先看結論'], ['p-drink-suck', '吸得動'], ['p-drink-dose', '放多少膠'], ['p-drink-trial', '測試比例'], ['p-drink-rec', '公開配方'], ['p-drink-make', '製程與狀況'], ['p-drink-lit', '資料來源']]
+});
 function Legend() {
   const items = ['Glc', 'Man', 'Gal', 'GalS', 'AnG', 'AnGS', 'GalA', 'GlcA', 'Rha', 'Ara', 'AnL', 'ManA', 'GulA', 'AA'];
   return /*#__PURE__*/React.createElement("div", {
@@ -7385,7 +8437,7 @@ function Spectrum({
 }
 function Changelog() {
   const items = ['KGM：分支改為 C-3 位 β-1,3 少量分支（原寫 α-1,6 葡萄糖側枝）；乙醯基改為每 9–19 個糖 1 個；Man：Glc 改為 ≈ 1.6：1', 'κ-鹿角菜膠：硫酸根改為「每雙糖 1 個（約 25% 重量）」（原寫 DS ≈ 0.25/sugar）', 'HA 結蘭膠：醯基數量改為「每單元 1 個甘油酸 + 每 2 單元 1 個乙醯基」（原本寫反）；「耐熱 > 80°C」改為約 70–80°C 凝固 / 融化', 'LA 結蘭膠：分子量改為約 200–500 kDa；說明「蛋盒模型」原本是描述果膠 / 海藻酸，結蘭膠是螺旋聚集；刪除「每 2 糖單元一個交聯點」', 'CMC：分子量改為 90–700 kDa；刪除「高 DS 黏度更低」（黏度主要由分子量決定）', 'LBG：分子量改為約 300 kDa 以上（原 50–3,000 kDa 範圍過寬）', '明膠：三股螺旋改為「每條鏈左旋、三條纏成右旋超螺旋」；凝固 / 融化溫度改為約 30–35°C', 'KGM + κ：刪除「以 40–50° 斜角嵌入」（查無文獻依據）與「耐熱 > 80°C」；註明機制仍有爭論', 'Iota + LBG：改為「協同很弱 / 幾乎沒有」並附文獻；重新定位為「豆花」配方說明', 'CMC + 阿拉伯膠：不是公認的協同組合，拆成「增稠」與「乳化」兩個分工角色', '原本果膠、Iota、流體混在一起的分頁，以及重複的協同內容，全部整併到「協同凝膠」', 'HM 果膠文獻：原引用的 Grant 1973 是蛋盒模型（屬 LM 果膠），改為 Oakenfull & Scott 1984', '新增：瓜爾膠、κ + LBG、三仙膠 + LBG、三仙膠 + KGM、三仙膠 + 瓜爾膠、LM 果膠 + Ca²⁺', '阿拉伯膠：補充主要成分 AG（約 88%，扁平醣盤）與 AGP（約 10%）的差別；說明 AGP 的蛋白質是伸展的長胜肽鏈，不是球狀顆粒', 'κ + LBG、果凍的示意圖改成「只有 κ vs. 加了 LBG」對照動畫，直接看到 LBG 如何讓凝膠變軟、冷藏不出水', '每種膠體新增「食品應用優點 / 缺點」', '分子圖與協同機制改為動畫；說明分成小學生版 / 大學生版；口感圖示改為自繪可愛食物；豆花卡片新增 7 種做法比較'];
-  const dec = ['新增「成品區」：爆爆珠（低、中、高黏度海藻酸鈉的差異與優缺點、市售成分標示對照、六種做法、試作條件）與植物軟糖（κ、ι、洋菜的比較、高糖提早凝固、果凍用與軟糖用的差別、分辨方法），數據都附原文連結', '新增 5 種膠體卡片：洋菜、海藻酸鈉、PGA、柑橘纖維、仙草膠；「協同凝膠」新增「仙草凍：仙草膠 + 澱粉」', '分頁改為立體方格按鈕，名稱更直覺', '往下捲時，右下角固定顯示「膠體目錄」與「最上面」；切換分頁會回到該頁開頭', '「分子結構」新增目錄按鈕；洋菜、海藻酸鈉 + Ca²⁺ 加入「單一凝膠」，PGA、柑橘纖維加入「增稠乳化」，都有動畫', '重畫明膠與 9 張協同／凝膠動畫：鏈不再憑空出現，畫面上標示目前狀態；修正 HA 結蘭膠乙醯基數量（畫成甘油酸的一半）；「KGM 完全沒有側枝」改為「側枝很少」', '新增「法規」分頁：台灣、香港、歐盟的果凍噎嗆規定，以及各膠體用量規定', '更正文獻：Goycoolea 等 1995 協同篩選應為 Carbohydrate Polymers 28:351–358（原誤植 27:69）；該研究沒有測瓜爾膠，已從「三仙膠 + 瓜爾膠」移除', 'ι + LBG：補上不同鹽類下的實驗結果；補齊 Lundin & Hermansson 1995 期刊資訊', 'LBG + 洋菜：改為「看海藻來源」，不再一律寫成協同', '每筆文獻加上原文或搜尋連結；手機上分子圖放大並可左右滑動；修正口感光譜文字重疊；網頁改為預先編譯，開啟較快'];
+  const dec = ['「成品區」新增果汁果凍／機能果凍（酸熱的影響、機能原料、測試比例、凝不起來怎麼查）與吸的凍飲（膠量比較、公開配方、測試比例）；植物軟糖新增 κ：ι 測試比例，可換算克數', '新增「成品區」：爆爆珠（低、中、高黏度海藻酸鈉的差異與優缺點、市售成分標示對照、六種做法、試作條件）與植物軟糖（κ、ι、洋菜的比較、高糖提早凝固、果凍用與軟糖用的差別、分辨方法），數據都附原文連結', '新增 5 種膠體卡片：洋菜、海藻酸鈉、PGA、柑橘纖維、仙草膠；「協同凝膠」新增「仙草凍：仙草膠 + 澱粉」', '分頁改為立體方格按鈕，名稱更直覺', '往下捲時，右下角固定顯示「膠體目錄」與「最上面」；切換分頁會回到該頁開頭', '「分子結構」新增目錄按鈕；洋菜、海藻酸鈉 + Ca²⁺ 加入「單一凝膠」，PGA、柑橘纖維加入「增稠乳化」，都有動畫', '重畫明膠與 9 張協同／凝膠動畫：鏈不再憑空出現，畫面上標示目前狀態；修正 HA 結蘭膠乙醯基數量（畫成甘油酸的一半）；「KGM 完全沒有側枝」改為「側枝很少」', '新增「法規」分頁：台灣、香港、歐盟的果凍噎嗆規定，以及各膠體用量規定', '更正文獻：Goycoolea 等 1995 協同篩選應為 Carbohydrate Polymers 28:351–358（原誤植 27:69）；該研究沒有測瓜爾膠，已從「三仙膠 + 瓜爾膠」移除', 'ι + LBG：補上不同鹽類下的實驗結果；補齊 Lundin & Hermansson 1995 期刊資訊', 'LBG + 洋菜：改為「看海藻來源」，不再一律寫成協同', '每筆文獻加上原文或搜尋連結；手機上分子圖放大並可左右滑動；修正口感光譜文字重疊；網頁改為預先編譯，開啟較快'];
   const [open, setOpen] = useState(false);
   return /*#__PURE__*/React.createElement("div", {
     style: {
