@@ -162,6 +162,18 @@ button:focus-visible, a:focus-visible { outline: 2px solid #0071e3; outline-offs
 .mtx .yes { font-size: 19px; font-weight: 800; color: #1e7a3a !important; }
 .mtx .no { color: #a1a1a6 !important; }
 .mtx .hl th, .mtx .hl td { background: #fff1f4 !important; }
+.pc { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(4, auto); gap: 0 12px; margin-top: 16px; }
+.pc > div { grid-row: span 4; display: grid; grid-template-rows: subgrid; border: 2px solid; border-radius: 16px; overflow: hidden; background: #fff !important; }
+.pc-h { padding: 11px 15px; }
+.pc-h b { display: block; font-size: 19px; line-height: 1.4; }
+.pc-h span { font-size: 13px; line-height: 1.5; }
+.pc-pro, .pc-con { padding: 12px 15px 10px; }
+.pc-pro { background: #f0f8ec !important; } .pc-con { background: #fff6e9 !important; }
+.pc-pro > b { color: #1e6f43 !important; font-size: 16px; } .pc-con > b { color: #a04a00 !important; font-size: 16px; }
+.pc ul { margin: 5px 0 0 19px; }
+.pc li { margin-bottom: 7px; line-height: 1.65; }
+.pc-f { padding: 11px 15px 13px; line-height: 1.65; }
+.pc-f > b { display: inline-block; margin-right: 8px; }
 .lgd { display: flex; gap: 16px; justify-content: center; font-size: 14px; margin: 12px 0 8px; }
 .lgd span { display: flex; align-items: center; gap: 6px; }
 .lgd i { width: 14px; height: 14px; border-radius: 4px; }
@@ -194,6 +206,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid #0071e3; outline-offs
   .psec h2 { font-size: 20px; }
   .hero { font-size: 19px; padding: 14px 16px; }
   .ans, .duo, .types, .steps { grid-template-columns: 1fr; }
+  .pc { grid-template-columns: 1fr; grid-template-rows: none; gap: 14px; }
+  .pc > div { grid-row: auto; display: block; }
   .bites { grid-template-columns: 1fr 1fr; }
   .bites > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .steps li { display: grid; grid-template-columns: 40px 1fr; column-gap: 8px; padding: 12px 14px; }
@@ -5248,6 +5262,46 @@ const BOBA_LIT = [{
   u: 'https://doi.org/10.1016/j.carbpol.2021.119047',
   n: '液態芯海藻酸鈣珠：分子量與 M/G 比對皮厚、爆破力、彈性的影響'
 }, {
+  k: 'heat',
+  t: 'Saqib M.N. 等 (2022) Food Hydrocolloids 131:107777',
+  u: 'https://doi.org/10.1016/j.foodhyd.2022.107777',
+  n: '液態芯海藻酸鈣珠加熱 60–121°C：分子量與 M/G 比對爆破力、皮厚的影響'
+}, {
+  k: 'capsule',
+  t: '美國專利 US 8,980,312（無縫海藻酸鈣膠囊）',
+  u: 'https://patents.google.com/patent/US8980312B2/en',
+  n: '槽液稠度、分子鏈長短與膠囊破裂強度（魚油膠囊）'
+}, {
+  k: 'mix',
+  t: '美國專利 US 7,972,620',
+  u: 'https://patents.google.com/patent/US7972620B2/en',
+  n: '低、高分子量海藻酸鈉混用的比例與效果'
+}, {
+  k: 'cn',
+  t: '中國專利 CN114794097A',
+  u: 'https://patents.google.com/patent/CN114794097A/zh',
+  n: '爆珠（非食品用途）：中黏度 150–400 mPa·s 與濃度的影響'
+}, {
+  k: 'grade',
+  t: '美國專利 US 12,048,320',
+  u: 'https://patents.google.com/patent/US12048320B2/en',
+  n: '低、中、高黏度的分級方式（1%、20°C）'
+}, {
+  k: 'core',
+  t: '美國專利 US 10,413,515',
+  u: 'https://patents.google.com/patent/US10413515B2/en',
+  n: '低黏度可提高海藻酸鈉含量；高黏度可提高膠囊強度'
+}, {
+  k: 'jeong',
+  t: 'Jeong 等 (2020) Foods 9(2):180',
+  u: 'https://doi.org/10.3390/foods9020180',
+  n: '海藻酸鈉黏度與珠子圓度、拖尾（正向滴入乳酸鈣）'
+}, {
+  k: 'cape',
+  t: 'Cape Crystal Brands：海藻酸鈉常見問題',
+  u: 'https://www.capecrystalbrands.com/pages/sodium-alginate-faqs',
+  n: '供應商說明：高黏度較難攪散、容易包住氣泡'
+}, {
   k: 'kimica',
   t: 'KIMICA 海藻酸鈉產品規格',
   u: 'https://kimica-algin.com/products/NaAlgin/',
@@ -5279,9 +5333,9 @@ const BOBA_LIT = [{
   n: '反向成球＋二次成膜的最佳條件（連到搜尋頁）'
 }, {
   k: 'double',
-  t: '美國專利 US 11,406,124',
+  t: '美國專利 US 11,406,124（奶茶雙層爆珠）',
   u: 'https://patents.google.com/patent/US11406124B2/en',
-  n: '雙層爆珠：兩層用不同黏度的海藻酸鈉'
+  n: '內外層的膠體組合、海藻酸鈉黏度、殺菌後破損率'
 }, {
   k: 'shack',
   t: 'Boba Shack（英國）成分標示',
@@ -5463,7 +5517,14 @@ function ViscRange() {
   }), VN[k]))), /*#__PURE__*/React.createElement(FitSVG, {
     h: 176,
     label: "KIMICA 六種海藻酸鈉規格的黏度範圍，1% 水溶液，20 度，單位 mPa·s"
-  }, [0, 300, 600, 900].map(v => /*#__PURE__*/React.createElement("g", {
+  }, /*#__PURE__*/React.createElement("rect", {
+    x: X(30),
+    y: 6,
+    width: X(100) - X(30),
+    height: 146,
+    rx: "3",
+    fill: "#d9eafd"
+  }, /*#__PURE__*/React.createElement("title", null, "膠囊專利建議的膠液稠度：30–100 mPa·s")), [0, 300, 600, 900].map(v => /*#__PURE__*/React.createElement("g", {
     key: v
   }, /*#__PURE__*/React.createElement("line", {
     x1: X(v),
@@ -5689,6 +5750,108 @@ function BobaPress() {
     }));
   }));
 }
+// 蹺蹺板：皮的強度與好操作互相拉扯
+function TradeWedge() {
+  return /*#__PURE__*/React.createElement(FitSVG, {
+    h: 148,
+    max: 520,
+    label: "黏度越高，皮越強、越有彈性、越耐加熱；黏度越低，越好攪拌、越不會拖尾"
+  }, [['低', 54, 'low'], ['中', 160, 'mid'], ['高', 266, 'high']].map(([n, x, k]) => /*#__PURE__*/React.createElement("g", {
+    key: n
+  }, /*#__PURE__*/React.createElement("circle", {
+    cx: x,
+    cy: 21,
+    r: "14",
+    fill: VC[k]
+  }), /*#__PURE__*/React.createElement("text", {
+    x: x,
+    y: 26.5,
+    fontSize: "15",
+    fontWeight: "800",
+    textAnchor: "middle",
+    fill: k === 'low' ? C.ink : '#fff'
+  }, n))), /*#__PURE__*/React.createElement("path", {
+    d: "M16 78 L304 44 V78 Z",
+    fill: "#bfe0b4",
+    stroke: "#bfe0b4",
+    strokeWidth: "6",
+    strokeLinejoin: "round"
+  }), /*#__PURE__*/React.createElement("path", {
+    d: "M16 92 H304 L16 126 Z",
+    fill: "#ffdca8",
+    stroke: "#ffdca8",
+    strokeWidth: "6",
+    strokeLinejoin: "round"
+  }), /*#__PURE__*/React.createElement(Label, {
+    x: 300,
+    y: 74,
+    t: "皮強、有彈性、耐加熱",
+    fs: 13,
+    c: "#1d6236",
+    w: 800,
+    a: "end"
+  }), /*#__PURE__*/React.createElement(Label, {
+    x: 20,
+    y: 107,
+    t: "好攪拌、少拖尾、少氣泡",
+    fs: 13,
+    c: "#8a4b00",
+    w: 800,
+    a: "start"
+  }), /*#__PURE__*/React.createElement(Label, {
+    x: 304,
+    y: 141,
+    t: "示意：越粗代表越有優勢",
+    fs: 11,
+    a: "end"
+  }));
+}
+const VISC_PC = [
+// 每條：[文字, 文獻]；沒有文獻的會自動標 △
+{
+  k: 'low',
+  spec: 'IL-2、IL-6｜1% 為 20–80 mPa·s',
+  pro: [['膠液稀，好攪拌、好輸送。1% 時大致就在膠囊專利建議的 30–100 mPa·s', 'kimica capsule'], ['成膜速度較理想', 'mix'], ['可以放進更多海藻酸鈉，不會一下就太稠', 'core'], ['皮軟，適合一抿就破的口感', '']],
+  con: [['皮含水多、強度弱、容易碎', 'saqib'], ['加熱後縮得最多：低分子量那組，皮厚最多少了 63.4%', 'heat'], ['加濃也不一定補得回來。魚油膠囊專利中，鏈較短的用到 5%，破裂強度只有 406 g，乾燥時約 42% 破掉；鏈較長的只用 3.5%，強度 1,914 g，沒有破（兩組都比 IL-2 稀，只看趨勢）', 'capsule'], ['正向做法時，太稀的膠滴碰到液面會變形', 'jeong'], ['用量要增加，成本和台灣 10 g/kg 上限要一起算', '']],
+  fit: '要軟皮、現做現吃、產線怕膠液太稠'
+}, {
+  k: 'mid',
+  spec: 'I-1、I-3｜1% 為 100–400 mPa·s',
+  pro: [['皮的強度和好操作之間比較平衡', ''], ['一件爆珠專利（非食品用途）認為 150–400 mPa·s 效果最好', 'cn'], ['有高 G 型可選（I-1G、I-3G）：黏度一樣，凝膠更硬', 'kimica'], ['濃度往上、往下都還有調整空間', '']],
+  con: [['皮的強度、彈性不如高黏度，膠液也沒有低黏度好操作', ''], ['濃度太高時，珠子一樣會變形、拖尾', 'cn jeong'], ['「中黏度」各家定義不同，有的指 150–400，有的指 201–700 mPa·s，換供應商要重新核對', 'cn grade']],
+  fit: '第一次打樣、一般爆爆珠'
+}, {
+  k: 'high',
+  spec: 'I-5、I-8｜1% 為 500–900 mPa·s',
+  pro: [['皮薄、緊實、有彈性，較難咬破', 'saqib'], ['比較耐加熱：分子量高、高 G 的珠子，高溫處理後咬破的力最多提高約 50%', 'heat'], ['少量就夠稠', 'kimica'], ['奶茶雙層爆珠專利中，要最強的內層就選 600–800 mPa·s', 'double']],
+  con: [['膠液太稠，濃度要壓低。膠囊專利指出 106 mPa·s 對量產就太稠，而高黏度 1% 就有 500–900', 'kimica capsule'], ['珠子容易拖尾，像蝌蚪或水滴', 'berry1 berry2 jeong'], ['較難攪散，容易包住氣泡', 'cape'], ['皮有彈性，咬破後口中較容易留下皮', '']],
+  fit: '要加熱殺菌、耐搖晃、長途運送'
+}];
+function ViscCards() {
+  return /*#__PURE__*/React.createElement("div", {
+    className: "pc"
+  }, VISC_PC.map(v => /*#__PURE__*/React.createElement("div", {
+    key: v.k,
+    style: {
+      borderColor: VC[v.k]
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "pc-h",
+    style: {
+      background: VC[v.k],
+      color: v.k === 'low' ? C.ink : '#fff'
+    }
+  }, /*#__PURE__*/React.createElement("b", null, VN[v.k]), /*#__PURE__*/React.createElement("span", null, v.spec)), [['👍 優點', v.pro, 'pro'], ['⚠️ 缺點', v.con, 'con']].map(([h, list, cl]) => /*#__PURE__*/React.createElement("div", {
+    key: cl,
+    className: 'pc-' + cl
+  }, /*#__PURE__*/React.createElement("b", null, h), /*#__PURE__*/React.createElement("ul", null, list.map(([t, k]) => /*#__PURE__*/React.createElement("li", {
+    key: t
+  }, t, k ? /*#__PURE__*/React.createElement(Cite, {
+    k: k
+  }) : /*#__PURE__*/React.createElement(Guess, null)))))), /*#__PURE__*/React.createElement("div", {
+    className: "pc-f"
+  }, /*#__PURE__*/React.createElement("b", null, "適合"), v.fit, /*#__PURE__*/React.createElement(Guess, null)))));
+}
 function BeadCut({
   kind
 }) {
@@ -5826,7 +5989,7 @@ const LABELS = [
 ['海藻酸鈉', '做成皮', 1, 1, 1, 1], ['乳酸鈣', '讓皮凝固', 1, 1, 1, 1], ['三仙膠', '讓果汁變稠', 1, 1, 1, 1], ['修飾澱粉', '讓果汁變稠', 1, 1, 1, 0], ['刺槐豆膠', '增稠、保水', 0, 1, 1, 1], ['CMC', '增稠、穩定', 0, 1, 1, 0], ['瓜爾膠', '增稠', 0, 0, 0, 1], ['鹿角菜膠、蒟蒻、結蘭膠', '果凍口感', 0, 0, 0, 1], ['明膠', '整顆有嚼勁', 0, 0, 0, 0]];
 const TYPES = [
 // [圖, 名稱, 用料, 說明, 文獻, 依據]
-['std', '標準爆漿', '海藻酸鈉＋鈣做皮；果汁加三仙膠、修飾澱粉', '皮薄，一咬就流出果汁。4 個品牌的標示都有海藻酸鈉、乳酸鈣和三仙膠。', 'shack lunar gozo bauble', '市售標示'], ['multi', '多膠加強', '再加刺槐豆膠、CMC', '果汁更稠，比較好成圓球、不易漏。實驗中，海藻酸鈣膜加入三仙膠後，拉伸強度由 0.120 升到 0.243 MPa，伸長率由 58.9% 降到 36.0%：膜更強，但比較拉不長。', 'lunar gozo bevan', '市售標示'], ['gel', '明膠複合', '果汁 70 mL＋明膠 10 g，混入水 30 mL＋海藻酸鈉 1.5 g', '剖面是整塊凝膠，咬起來有嚼勁（彈性 0.98，1 為完全回彈），不會爆漿。明膠再增加，結構會變鬆、容易滲漏。含明膠就不是素食；上面 4 個品牌都沒有列。', 'dundar', '研究配方'], ['mix', '果凍混合', '鹿角菜膠、蒟蒻、結蘭膠、刺槐豆膠，配鉀鹽和鈣鹽', '標示同時有氯化鉀和鈣鹽，推測口感偏軟果凍。', 'bauble', '市售標示'], ['double', '雙層爆珠', '內外兩層都是海藻酸鈉，黏度分別約 700 與 430 mPa·s', '為奶茶設計的專利做法，兩層皮、兩種芯。', 'double', '專利'], ['crystal', '寒天晶球', '洋菜、蒟蒻等', '實心、脆彈，沒有果汁芯，所以不會爆漿。常和爆爆珠搞混。', '', '另一種產品']];
+['std', '標準爆漿', '海藻酸鈉＋鈣做皮；果汁加三仙膠、修飾澱粉', '皮薄，一咬就流出果汁。4 個品牌的標示都有海藻酸鈉、乳酸鈣和三仙膠。', 'shack lunar gozo bauble', '市售標示'], ['multi', '多膠加強', '再加刺槐豆膠、CMC', '果汁更稠，比較好成圓球、不易漏。實驗中，海藻酸鈣膜加入三仙膠後，拉伸強度由 0.120 升到 0.243 MPa，伸長率由 58.9% 降到 36.0%：膜更強，但比較拉不長。', 'lunar gozo bevan', '市售標示'], ['gel', '明膠複合', '果汁 70 mL＋明膠 10 g，混入水 30 mL＋海藻酸鈉 1.5 g', '剖面是整塊凝膠，咬起來有嚼勁（彈性 0.98，1 為完全回彈），不會爆漿。明膠再增加，結構會變鬆、容易滲漏。含明膠就不是素食；上面 4 個品牌都沒有列。', 'dundar', '研究配方'], ['mix', '果凍混合', '鹿角菜膠、蒟蒻、結蘭膠、刺槐豆膠，配鉀鹽和鈣鹽', '標示同時有氯化鉀和鈣鹽，推測口感偏軟果凍。', 'bauble', '市售標示'], ['double', '雙層爆珠', '內層皮：海藻酸鈉（600–800 mPa·s）＋果膠；外層皮：海藻酸鈉（400–600 mPa·s）＋結蘭膠', '為奶茶設計，茶和奶分兩層放。對照組內層只用果膠、不加海藻酸鈉，殺菌後約 95% 破損，看得出海藻酸鈉是撐住皮的關鍵。', 'double', '專利'], ['crystal', '寒天晶球', '洋菜、蒟蒻等', '實心、脆彈，沒有果汁芯，所以不會爆漿。常和爆爆珠搞混。', '', '另一種產品']];
 function BobaPanel() {
   const VCOLS = [{
     t: '低黏度',
@@ -5847,9 +6010,11 @@ function BobaPanel() {
     title: "🫧 爆爆珠：先看結論"
   }, /*#__PURE__*/React.createElement("div", {
     className: "ans"
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("b", null, "皮＝海藻酸鈉＋鈣"), "查了 4 個海外品牌的成分標示，全部都用這一組，沒有一個列出明膠。"), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("b", null, "黏度越高，皮越薄、越有彈性"), "其他條件相同時，黏度高代表分子鏈長，要用力才咬破；黏度低的皮較厚，但含水多、容易碎。", /*#__PURE__*/React.createElement(Cite, {
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("b", null, "皮＝海藻酸鈉＋鈣"), "查了 4 個海外品牌的成分標示，全部都用這一組，沒有一個列出明膠。"), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("b", null, "黏度越高，皮越強，但越難操作"), "黏度高代表分子鏈長：皮薄、有彈性、要用力才咬破", /*#__PURE__*/React.createElement(Cite, {
     k: "saqib"
-  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("b", null, "加明膠會變成另一種珠子"), "整顆凝固、有嚼勁，和一咬就流出果汁的爆爆珠不同，也不再是素食。", /*#__PURE__*/React.createElement(Cite, {
+  }), "，但膠液稠、珠子易拖尾", /*#__PURE__*/React.createElement(Cite, {
+    k: "berry1 berry2"
+  }), "。黏度低剛好相反。"), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("b", null, "加明膠會變成另一種珠子"), "整顆凝固、有嚼勁，和一咬就流出果汁的爆爆珠不同，也不再是素食。", /*#__PURE__*/React.createElement(Cite, {
     k: "dundar"
   })))), /*#__PURE__*/React.createElement(Sect, {
     id: "p-boba-make",
@@ -5869,9 +6034,7 @@ function BobaPanel() {
       k: "saqib"
     })), /*#__PURE__*/React.createElement(React.Fragment, null, "介於中間", /*#__PURE__*/React.createElement(Guess, null)), /*#__PURE__*/React.createElement(React.Fragment, null, "有彈性，較難咬破", /*#__PURE__*/React.createElement(Cite, {
       k: "saqib"
-    }))], ['生產時', /*#__PURE__*/React.createElement(React.Fragment, null, "稀、好滴，濃度可以加高", /*#__PURE__*/React.createElement(Guess, null)), /*#__PURE__*/React.createElement(React.Fragment, null, "操作和強度較平衡", /*#__PURE__*/React.createElement(Guess, null)), /*#__PURE__*/React.createElement(React.Fragment, null, "稠，珠子容易拖尾像蝌蚪；濃度要放低", /*#__PURE__*/React.createElement(Cite, {
-      k: "berry1 berry2"
-    }))], ['適合先試', /*#__PURE__*/React.createElement(React.Fragment, null, "想要皮軟、一抿就破", /*#__PURE__*/React.createElement(Guess, null)), /*#__PURE__*/React.createElement(React.Fragment, null, "第一次試作的起點", /*#__PURE__*/React.createElement(Guess, null)), /*#__PURE__*/React.createElement(React.Fragment, null, "要耐搖、耐運送", /*#__PURE__*/React.createElement(Guess, null))]]
+    }))]]
   }), /*#__PURE__*/React.createElement(GuessNote, null), /*#__PURE__*/React.createElement("h3", null, "差多少？同一篇研究裡的兩個極端", /*#__PURE__*/React.createElement(Cite, {
     k: "saqib"
   })), /*#__PURE__*/React.createElement("div", {
@@ -5894,11 +6057,47 @@ function BobaPanel() {
     }
   }), "分子量最高、M/G 也最高的那支：皮最薄，約前者的 1/7")), /*#__PURE__*/React.createElement("div", {
     className: "pnote"
-  }, "兩支的鈣濃度與浸泡時間相同。M/G 也不同，所以這 7 倍的差距不能全部算在黏度上。"), /*#__PURE__*/React.createElement("h3", null, "黏度規格怎麼看？"), /*#__PURE__*/React.createElement("div", {
-    className: "psub"
-  }, "以日本 KIMICA 公開規格為例：1% 水溶液、20°C，單位 mPa·s（數字越大越稠）", /*#__PURE__*/React.createElement(Cite, {
+  }, "兩支的鈣濃度與浸泡時間相同。M/G 也不同，所以這 7 倍的差距不能全部算在黏度上。")), /*#__PURE__*/React.createElement(Sect, {
+    id: "p-boba-pros",
+    title: "低、中、高黏度的優點和缺點",
+    sub: "沒有一支全贏：黏度越高皮越強，黏度越低越好操作。"
+  }, /*#__PURE__*/React.createElement(TradeWedge, null), /*#__PURE__*/React.createElement(ViscCards, null), /*#__PURE__*/React.createElement(GuessNote, null), /*#__PURE__*/React.createElement("div", {
+    className: "pnote"
+  }, "中黏度做爆爆珠的公開比較數據最少，打樣時請優先確認。"), /*#__PURE__*/React.createElement("h3", null, "不一定只能選一支"), /*#__PURE__*/React.createElement("div", {
+    className: "duo"
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: '#eef7ea'
+    }
+  }, /*#__PURE__*/React.createElement("b", null, "低黏度＋高黏度混用"), "多放高黏度，皮更有彈性；多放低黏度，膠液較稀、成膜速度較理想。專利建議的重量比是低：高＝1–16：1", /*#__PURE__*/React.createElement(Cite, {
+    k: "mix"
+  }), "。專利用的是 3–4 萬和 15–50 萬道爾頓，和 KIMICA 規格不能直接對應，比例要重新試。"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: '#eef7ea'
+    }
+  }, /*#__PURE__*/React.createElement("b", null, "低、中黏度的高 G 型"), "膠液不會更稠，凝膠卻更硬。KIMICA 公開的有 IL-6G、I-1G、I-3G", /*#__PURE__*/React.createElement(Cite, {
     k: "kimica"
-  }), "。低、中、高的分界是本站為了說明而畫的。"), /*#__PURE__*/React.createElement(ViscRange, null), /*#__PURE__*/React.createElement("h3", null, "想讓皮更結實，有兩條路，結果不一樣"), /*#__PURE__*/React.createElement("div", {
+  }))), /*#__PURE__*/React.createElement(Tip, null, /*#__PURE__*/React.createElement("b", null, "要加熱殺菌的話："), "研究中，100°C 以內珠子保持圓形、強度提高；超過 100°C 會變形。高 G 型比較適合加熱。", /*#__PURE__*/React.createElement(Cite, {
+    k: "heat"
+  }))), /*#__PURE__*/React.createElement(Sect, {
+    id: "p-boba-spec",
+    title: "黏度規格怎麼看？",
+    sub: /*#__PURE__*/React.createElement(React.Fragment, null, "以日本 KIMICA 公開規格為例：1% 水溶液、20°C，單位 mPa·s（數字越大越稠）", /*#__PURE__*/React.createElement(Cite, {
+      k: "kimica"
+    }))
+  }, /*#__PURE__*/React.createElement(ViscRange, null), /*#__PURE__*/React.createElement("div", {
+    className: "pnote",
+    style: {
+      fontSize: 14
+    }
+  }, "藍色區是膠囊專利建議的膠液稠度 30–100 mPa·s", /*#__PURE__*/React.createElement(Cite, {
+    k: "capsule"
+  }), "。1% 時，低黏度大致在範圍內，中、高黏度要降低濃度。"), /*#__PURE__*/React.createElement(Tip, {
+    c: "#b45309",
+    bg: "#fff6e9"
+  }, /*#__PURE__*/React.createElement("b", null, "低、中、高沒有統一標準。"), "這裡的分界是本站為了說明而畫的。有專利把 200 以下算低、201–700 算中、超過 700 算高", /*#__PURE__*/React.createElement(Cite, {
+    k: "grade"
+  }), "。下單和比較時，請看 mPa·s 數字，不要只看「中黏度」三個字。"), /*#__PURE__*/React.createElement("h3", null, "想讓皮更結實，有兩條路，結果不一樣"), /*#__PURE__*/React.createElement("div", {
     className: "duo"
   }, /*#__PURE__*/React.createElement("div", {
     style: {
@@ -5991,7 +6190,9 @@ function BobaPanel() {
     })]]
   }), /*#__PURE__*/React.createElement("h3", null, "怎麼比三種黏度才公平？"), /*#__PURE__*/React.createElement("div", {
     className: "duo"
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("b", null, "第 1 輪：濃度一樣"), "只換低、中、高黏度，其他全部固定。看的是", /*#__PURE__*/React.createElement("b", null, "分子鏈長短"), "的影響。"), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("b", null, "第 2 輪：稠度一樣"), "低黏度加濃、高黏度減量，調到一樣稠再比。看的是", /*#__PURE__*/React.createElement("b", null, "上生產線"), "會怎樣。")), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("b", null, "第 1 輪：濃度一樣"), "只換低、中、高黏度，其他全部固定。看的是", /*#__PURE__*/React.createElement("b", null, "分子鏈長短"), "的影響。"), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("b", null, "第 2 輪：稠度一樣"), "低黏度加濃、高黏度減量，調到一樣稠再比。看的是", /*#__PURE__*/React.createElement("b", null, "上生產線"), "會怎樣。稠度可以先抓 30–100 mPa·s", /*#__PURE__*/React.createElement(Cite, {
+    k: "capsule"
+  }), "。")), /*#__PURE__*/React.createElement("div", {
     className: "pnote",
     style: {
       fontSize: 14
@@ -6772,10 +6973,10 @@ const PRODUCTS = [{
   id: 'boba',
   icon: '🫧',
   name: '爆爆珠',
-  sub: '低中高黏度比較',
+  sub: '低中高黏度、優缺點',
   c: C.alginate,
   el: /*#__PURE__*/React.createElement(BobaPanel, null),
-  jump: [['p-boba-ans', '先看結論'], ['p-boba-make', '怎麼做的'], ['p-boba-visc', '低中高黏度'], ['p-boba-market', '市售加了哪些膠'], ['p-boba-trial', '試作與狀況'], ['p-boba-lit', '資料來源']]
+  jump: [['p-boba-ans', '先看結論'], ['p-boba-make', '怎麼做的'], ['p-boba-visc', '低中高黏度'], ['p-boba-pros', '優點和缺點'], ['p-boba-spec', '黏度規格'], ['p-boba-market', '市售加了哪些膠'], ['p-boba-trial', '試作與狀況'], ['p-boba-lit', '資料來源']]
 }, {
   id: 'gummy',
   icon: '🍬',
@@ -7184,7 +7385,7 @@ function Spectrum({
 }
 function Changelog() {
   const items = ['KGM：分支改為 C-3 位 β-1,3 少量分支（原寫 α-1,6 葡萄糖側枝）；乙醯基改為每 9–19 個糖 1 個；Man：Glc 改為 ≈ 1.6：1', 'κ-鹿角菜膠：硫酸根改為「每雙糖 1 個（約 25% 重量）」（原寫 DS ≈ 0.25/sugar）', 'HA 結蘭膠：醯基數量改為「每單元 1 個甘油酸 + 每 2 單元 1 個乙醯基」（原本寫反）；「耐熱 > 80°C」改為約 70–80°C 凝固 / 融化', 'LA 結蘭膠：分子量改為約 200–500 kDa；說明「蛋盒模型」原本是描述果膠 / 海藻酸，結蘭膠是螺旋聚集；刪除「每 2 糖單元一個交聯點」', 'CMC：分子量改為 90–700 kDa；刪除「高 DS 黏度更低」（黏度主要由分子量決定）', 'LBG：分子量改為約 300 kDa 以上（原 50–3,000 kDa 範圍過寬）', '明膠：三股螺旋改為「每條鏈左旋、三條纏成右旋超螺旋」；凝固 / 融化溫度改為約 30–35°C', 'KGM + κ：刪除「以 40–50° 斜角嵌入」（查無文獻依據）與「耐熱 > 80°C」；註明機制仍有爭論', 'Iota + LBG：改為「協同很弱 / 幾乎沒有」並附文獻；重新定位為「豆花」配方說明', 'CMC + 阿拉伯膠：不是公認的協同組合，拆成「增稠」與「乳化」兩個分工角色', '原本果膠、Iota、流體混在一起的分頁，以及重複的協同內容，全部整併到「協同凝膠」', 'HM 果膠文獻：原引用的 Grant 1973 是蛋盒模型（屬 LM 果膠），改為 Oakenfull & Scott 1984', '新增：瓜爾膠、κ + LBG、三仙膠 + LBG、三仙膠 + KGM、三仙膠 + 瓜爾膠、LM 果膠 + Ca²⁺', '阿拉伯膠：補充主要成分 AG（約 88%，扁平醣盤）與 AGP（約 10%）的差別；說明 AGP 的蛋白質是伸展的長胜肽鏈，不是球狀顆粒', 'κ + LBG、果凍的示意圖改成「只有 κ vs. 加了 LBG」對照動畫，直接看到 LBG 如何讓凝膠變軟、冷藏不出水', '每種膠體新增「食品應用優點 / 缺點」', '分子圖與協同機制改為動畫；說明分成小學生版 / 大學生版；口感圖示改為自繪可愛食物；豆花卡片新增 7 種做法比較'];
-  const dec = ['新增「成品區」：爆爆珠（低、中、高黏度海藻酸鈉的差異、市售成分標示對照、六種做法、試作條件）與植物軟糖（κ、ι、洋菜的比較、高糖提早凝固、果凍用與軟糖用的差別、分辨方法），數據都附原文連結', '新增 5 種膠體卡片：洋菜、海藻酸鈉、PGA、柑橘纖維、仙草膠；「協同凝膠」新增「仙草凍：仙草膠 + 澱粉」', '分頁改為立體方格按鈕，名稱更直覺', '往下捲時，右下角固定顯示「膠體目錄」與「最上面」；切換分頁會回到該頁開頭', '「分子結構」新增目錄按鈕；洋菜、海藻酸鈉 + Ca²⁺ 加入「單一凝膠」，PGA、柑橘纖維加入「增稠乳化」，都有動畫', '重畫明膠與 9 張協同／凝膠動畫：鏈不再憑空出現，畫面上標示目前狀態；修正 HA 結蘭膠乙醯基數量（畫成甘油酸的一半）；「KGM 完全沒有側枝」改為「側枝很少」', '新增「法規」分頁：台灣、香港、歐盟的果凍噎嗆規定，以及各膠體用量規定', '更正文獻：Goycoolea 等 1995 協同篩選應為 Carbohydrate Polymers 28:351–358（原誤植 27:69）；該研究沒有測瓜爾膠，已從「三仙膠 + 瓜爾膠」移除', 'ι + LBG：補上不同鹽類下的實驗結果；補齊 Lundin & Hermansson 1995 期刊資訊', 'LBG + 洋菜：改為「看海藻來源」，不再一律寫成協同', '每筆文獻加上原文或搜尋連結；手機上分子圖放大並可左右滑動；修正口感光譜文字重疊；網頁改為預先編譯，開啟較快'];
+  const dec = ['新增「成品區」：爆爆珠（低、中、高黏度海藻酸鈉的差異與優缺點、市售成分標示對照、六種做法、試作條件）與植物軟糖（κ、ι、洋菜的比較、高糖提早凝固、果凍用與軟糖用的差別、分辨方法），數據都附原文連結', '新增 5 種膠體卡片：洋菜、海藻酸鈉、PGA、柑橘纖維、仙草膠；「協同凝膠」新增「仙草凍：仙草膠 + 澱粉」', '分頁改為立體方格按鈕，名稱更直覺', '往下捲時，右下角固定顯示「膠體目錄」與「最上面」；切換分頁會回到該頁開頭', '「分子結構」新增目錄按鈕；洋菜、海藻酸鈉 + Ca²⁺ 加入「單一凝膠」，PGA、柑橘纖維加入「增稠乳化」，都有動畫', '重畫明膠與 9 張協同／凝膠動畫：鏈不再憑空出現，畫面上標示目前狀態；修正 HA 結蘭膠乙醯基數量（畫成甘油酸的一半）；「KGM 完全沒有側枝」改為「側枝很少」', '新增「法規」分頁：台灣、香港、歐盟的果凍噎嗆規定，以及各膠體用量規定', '更正文獻：Goycoolea 等 1995 協同篩選應為 Carbohydrate Polymers 28:351–358（原誤植 27:69）；該研究沒有測瓜爾膠，已從「三仙膠 + 瓜爾膠」移除', 'ι + LBG：補上不同鹽類下的實驗結果；補齊 Lundin & Hermansson 1995 期刊資訊', 'LBG + 洋菜：改為「看海藻來源」，不再一律寫成協同', '每筆文獻加上原文或搜尋連結；手機上分子圖放大並可左右滑動；修正口感光譜文字重疊；網頁改為預先編譯，開啟較快'];
   const [open, setOpen] = useState(false);
   return /*#__PURE__*/React.createElement("div", {
     style: {
