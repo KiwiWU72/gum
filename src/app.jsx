@@ -1425,6 +1425,7 @@ const ZONES = [
       m:{ label:'Q彈、入口即化', icon:'bear', iconC:'#F4A6B8', like:'小熊軟糖（240B）、奶酪（160B）', spoon:'彈性好；放在嘴裡會慢慢融化', shape:'cube', color:C.gel,
         r:{hard:3, elastic:5, brittle:1, clear:5, heat:1}, pos:58, warning:'體溫附近就融化' } },
   ]},
+  { id:6, icon:'🍬', sub:'成品區', color:'#a8327d', systems:[], isNew:true },
   { id:5, icon:'⚖️', sub:'法規', color:'#c62828', systems:[] },
 ];
 const REG_DATE = '2026-12-23';
@@ -1512,6 +1513,7 @@ function Zone0Card({g, mode}) {
           </div>
         ))}
       </div>
+      <MadeBtn id={g.id}/>
       <button onClick={() => setOpen(o => !o)} style={{margin:'2px 16px 12px', border:'none', background:'none',
         color:C.blue, fontSize:12, fontWeight:600, cursor:'pointer', fontFamily:'inherit'}}>
         {open ? '收起數據 ▴' : '展開化學數據與文獻 ▾'}
@@ -1603,6 +1605,7 @@ function RegPanel() {
     </div>
   );
 }
+/*__PRODUCTS__*/
 function Legend() {
   const items = ['Glc', 'Man', 'Gal', 'GalS', 'AnG', 'AnGS', 'GalA', 'GlcA', 'Rha', 'Ara', 'AnL', 'ManA', 'GulA', 'AA'];
   return (
@@ -1643,6 +1646,7 @@ function SystemCard({s}) {
         </div>
         <div style={{flex:'0 1 230px', minWidth:210}}><MacroPanel m={s.m}/></div>
       </div>
+      <MadeBtn id={s.id}/>
       {s.alts && (
         <div style={{margin:'0 20px 18px', background:'#f5f5f7', borderRadius:14, padding:'12px 14px', overflowX:'auto'}}>
           <div style={{fontSize:13, fontWeight:800, marginBottom:8}}>🥄 想做豆花 / 嫩布丁，還有哪些做法？</div>
@@ -1734,6 +1738,7 @@ function Changelog() {
     '分子圖與協同機制改為動畫；說明分成小學生版 / 大學生版；口感圖示改為自繪可愛食物；豆花卡片新增 7 種做法比較',
   ];
   const dec = [
+    '新增「成品區」：爆爆珠（低、中、高黏度海藻酸鈉的差異、市售成分標示對照、六種做法、試作條件）與植物軟糖（κ、ι、洋菜的比較、高糖提早凝固、果凍用與軟糖用的差別、分辨方法），數據都附原文連結',
     '新增 5 種膠體卡片：洋菜、海藻酸鈉、PGA、柑橘纖維、仙草膠；「協同凝膠」新增「仙草凍：仙草膠 + 澱粉」',
     '分頁改為立體方格按鈕，名稱更直覺',
     '往下捲時，右下角固定顯示「膠體目錄」與「最上面」；切換分頁會回到該頁開頭',
@@ -1758,7 +1763,7 @@ function Changelog() {
   );
 }
 // 右下角固定按鈕：捲下去之後才出現，可回最上面，或直接跳到本頁其他膠體
-function FloatNav({zone}) {
+function FloatNav({zone, pid}) {
   const [show, setShow] = useState(false);
   const [open, setOpen] = useState(false);
   useEffect(() => {
@@ -1769,9 +1774,11 @@ function FloatNav({zone}) {
     window.addEventListener('keydown', onKey);
     return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('keydown', onKey); };
   }, []);
-  useEffect(() => setOpen(false), [zone.id]);
+  useEffect(() => setOpen(false), [zone.id, pid]);
   if (!show) return null;
+  const prod = PRODUCTS.find(p => p.id === pid);
   const items = zone.id === 0 ? ZONE0.map(g => ({id:'gum-' + g.id, n:g.name, c:g.color, b:g.border}))
+    : zone.id === 6 ? prod.jump.map(([id, n]) => ({id, n, c:prod.c, b:'rgba(0,0,0,.25)'}))
     : zone.systems.map(x => ({id:'sys-' + x.id, n:x.short, c:x.m.color, b:'rgba(0,0,0,.25)'}));
   const btn = {border:'none', borderRadius:24, minHeight:46, padding:'0 18px', fontSize:15, fontWeight:700, cursor:'pointer', fontFamily:'inherit', boxShadow:'0 4px 16px rgba(0,0,0,.2)'};
   return (
@@ -1789,7 +1796,7 @@ function FloatNav({zone}) {
         </div>}
         <div style={{display:'flex', gap:10}}>
           {items.length > 1 && <button onClick={() => setOpen(o => !o)} aria-expanded={open} aria-controls="float-list"
-            style={{...btn, background:'#fff', color:C.blue, border:`1px solid ${C.line}`}}>{open ? '✕ 關閉' : '☰ 膠體目錄'}</button>}
+            style={{...btn, background:'#fff', color:C.blue, border:`1px solid ${C.line}`}}>{open ? '✕ 關閉' : zone.id === 6 ? '☰ 本頁目錄' : '☰ 膠體目錄'}</button>}
           <button onClick={() => { setOpen(false); window.scrollTo({top:0, behavior:'smooth'}); }} style={{...btn, background:C.blue, color:'#fff'}}>↑ 最上面</button>
         </div>
       </nav>
@@ -1798,6 +1805,7 @@ function FloatNav({zone}) {
 }
 function App() {
   const [zid, setZid] = useState(0);
+  const [pid, setPid] = useState(PRODUCTS[0].id);
   const [mode, setMode] = useState('kid');
   const reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const [play, setPlay] = useState(!reduce);
@@ -1813,9 +1821,11 @@ function App() {
     return () => cancelAnimationFrame(id);
   }, [play]);
   const zone = ZONES.find(z => z.id === zid);
+  const toTop = () => { const top = document.getElementById('zone-top').offsetTop; if (window.scrollY > top) window.scrollTo(0, top); };
+  const go = (z, id, p) => { if (p) setPid(p); setZid(z); setTimeout(() => { const e = id && document.getElementById(id); if (e) e.scrollIntoView({block:'start'}); else toTop(); }, 60); };
   const all = ZONES.flatMap(z => z.systems);
   return (
-    <TimeCtx.Provider value={t}>
+    <TimeCtx.Provider value={t}><NavCtx.Provider value={go}>
     <div className={play ? '' : 'paused'} style={{minHeight:'100vh', background:'#ffffff'}}>
       <div style={{padding:'40px 24px 22px', textAlign:'center', borderBottom:`1px solid ${C.line}`}}>
         <div style={{fontSize:12, color:C.sub, letterSpacing:2, textTransform:'uppercase'}}>食品科技研發工具 · Food Technology R&D</div>
@@ -1825,13 +1835,13 @@ function App() {
           padding:'6px 16px', fontSize:13, color:C.blue, cursor:'pointer', fontFamily:'inherit'}}>{play ? '⏸ 暫停動畫' : '▶ 播放動畫'}</button>
       </div>
       <div id="zone-top"/>
-      <FloatNav zone={zone}/>
+      <FloatNav zone={zone} pid={pid}/>
       <div style={{position:'sticky', top:0, zIndex:10, background:'rgba(255,255,255,.92)', backdropFilter:'blur(12px)', borderBottom:`1px solid ${C.line}`}}>
         <div className="cubes">
           {ZONES.map(z => (
             <button key={z.id} className={'cube' + (zid === z.id ? ' on' : '')} aria-pressed={zid === z.id} style={{'--c':z.color}}
-              onClick={() => { setZid(z.id); const top = document.getElementById('zone-top').offsetTop; if (window.scrollY > top) window.scrollTo(0, top); }}>
-              <span className="cube-ic" aria-hidden="true">{z.icon}</span><span>{z.sub}</span>
+              onClick={() => { setZid(z.id); toTop(); }}>
+              {z.isNew && <span className="cube-new">新</span>}<span className="cube-ic" aria-hidden="true">{z.icon}</span><span className={'cube-t t' + z.sub.length}>{z.sub}</span>
             </button>
           ))}
         </div>
@@ -1854,7 +1864,7 @@ function App() {
               {ZONE0.map(g => <Zone0Card key={g.id} g={g} mode={mode}/>)}
             </div>
           </>
-        ) : zid === 5 ? <RegPanel/> : (
+        ) : zid === 6 ? <ProductPanel pid={pid} setPid={id => { setPid(id); toTop(); }}/> : zid === 5 ? <RegPanel/> : (
           <>
             {zid === 1 && <div style={{fontSize:13, color:C.ink, background:'#e6f4ea', borderRadius:14, padding:'10px 16px', marginBottom:18, lineHeight:1.7}}>
               🔑 <b>協同的關鍵：</b>一個膠體提供「骨架」（κ 螺旋、三仙膠），另一個用「光禿的平滑段」貼上去（LBG、KGM）。側枝越多（瓜爾膠）、或骨架表面不適合（ι），就越難黏合。</div>}
@@ -1872,7 +1882,7 @@ function App() {
         </div>
       </div>
     </div>
-    </TimeCtx.Provider>
+    </NavCtx.Provider></TimeCtx.Provider>
   );
 }
 ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
